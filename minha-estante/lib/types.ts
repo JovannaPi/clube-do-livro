@@ -1,0 +1,44 @@
+export type Status = "quero_ler" | "lendo" | "lido";
+
+export interface Livro {
+  id: string;
+  titulo: string;
+  autor?: string;
+  capaUrl?: string;
+  genero?: string;
+  serie?: string;
+  volume?: number;
+  status: Status;
+  nota?: number;
+  dataInicio?: string;
+  dataFim?: string;
+  tipoProgresso?: "paginas" | "capitulos";
+  /** Total de páginas ou capítulos, conforme `tipoProgresso`. */
+  paginas?: number;
+  paginasLidas?: number;
+  sinopse?: string;
+  resenha?: string;
+  favorito?: boolean;
+  tags?: string[];
+  /** Histórico de leitura: páginas/capítulos lidos por dia. */
+  registros?: Registro[];
+  criadoEm?: string;
+}
+
+export interface Registro {
+  data: string; // AAAA-MM-DD
+  paginas: number;
+}
+
+export interface Frase {
+  id: string;
+  texto: string;
+  livro: string;
+  autor?: string;
+  criadoEm: string;
+}
+
+export interface Meta {
+  ano: number;
+  meta: number;
+}
