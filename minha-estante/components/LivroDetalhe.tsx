@@ -1,17 +1,17 @@
 "use client";
 
 import { Clock, Pencil, Heart, Trash2, X } from "lucide-react";
-import type { Frase, Livro, Status } from "@/lib/types";
+import type { Colecao, Frase, Livro, Status } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { diasDeLeitura, formatarData, unidade } from "@/lib/utils";
 import { useEscape, useTilt } from "@/lib/hooks";
-import { atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
+import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
 
-type Props = { livro: Livro; frases: Frase[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void };
+type Props = { livro: Livro; frases: Frase[]; colecoes: Colecao[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void };
 
-export default function LivroDetalhe({ livro: l, frases, onFechar, onEditar, onConcluido }: Props) {
+export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onEditar, onConcluido }: Props) {
   useEscape(true, onFechar);
   const tilt = useTilt(9);
   const dias = l.status === "lido" ? diasDeLeitura(l.dataInicio, l.dataFim) : null;
@@ -37,10 +37,10 @@ export default function LivroDetalhe({ livro: l, frases, onFechar, onEditar, onC
         </div>
 
         <div className="sheet-hero">
-          <div className="tilt" {...tilt} style={{ width: 128, flex: "none" }}><Capa livro={l} /></div>
+          <div className="tilt" {...tilt} style={{ width: 128, flex: "none", position: "relative" }}><Capa livro={l} />{l.status === "lido" && <span className="carimbo-grande" aria-hidden>LIDO{l.nota ? <small>{l.nota}/10</small> : null}</span>}</div>
           <div style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
             <div className="eyebrow" style={{ color: cor }}>{l.genero ?? "Sem gênero"}</div>
-            <h2 className="display" style={{ fontSize: 28, lineHeight: 1.08, margin: "8px 0" }}>{l.titulo}</h2>
+            <h2 className="display" style={{ fontSize: 40, lineHeight: .95, margin: "8px 0" }}>{l.titulo}</h2>
             {l.serie && <div style={{ color: "var(--accent)", fontWeight: 700, fontSize: 13 }}>{l.serie}{l.volume ? ` · vol. ${l.volume}` : ""}</div>}
             <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{l.autor}</div>
             {l.paginas ? <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{l.paginas} {unidade(l)}</div> : null}
@@ -85,6 +85,15 @@ export default function LivroDetalhe({ livro: l, frases, onFechar, onEditar, onC
 
         {l.sinopse && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Sinopse</div><div className="note-box">{l.sinopse}</div></div>}
         {l.resenha && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Resenha & teorias</div><div className="note-box resenha" style={{ whiteSpace: "pre-wrap" }}>{l.resenha}</div></div>}
+
+        {colecoes.length > 0 && (
+          <div style={{ marginBottom: 20 }}>
+            <div className="eyebrow" style={{ marginBottom: 8 }}>Coleções</div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {colecoes.map(c => <button key={c.id} className="chip" aria-pressed={!!l.colecoes?.includes(c.id)} onClick={() => alternarColecao(l, c.id)}>{c.nome}</button>)}
+            </div>
+          </div>
+        )}
 
         {citacoes.length > 0 && (
           <div style={{ marginBottom: 20 }}>

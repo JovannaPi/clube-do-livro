@@ -62,7 +62,7 @@ const seed = {
   await page.getByRole('button', { name: /^Favoritos/ }).click(); await page.waitForTimeout(400);
   ok('Filtro Favoritos = 1', (await page.locator('.grid-capas .capa-item').count()) === 1);
   await page.getByRole('button', { name: /^Tudo/ }).click();
-  await page.getByText('Gêneros, séries e tags').click();
+  await page.getByText('Gêneros, séries, tags e coleções').click();
   await page.getByRole('button', { name: /^Fantasia/ }).click(); await page.waitForTimeout(400);
   ok('Filtro gênero Fantasia = 1', (await page.locator('.grid-capas .capa-item').count()) === 1);
   await page.getByRole('button', { name: /Remover filtro Gênero/ }).click();

@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Caveat, Lora, Nunito } from "next/font/google";
 import "./globals.css";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--f-display", axes: ["opsz"], style: ["normal", "italic"] });
-const sans = Inter({ subsets: ["latin"], variable: "--f-sans" });
+const hand = Caveat({ subsets: ["latin"], variable: "--f-hand", weight: ["500", "700"] });
+const sans = Nunito({ subsets: ["latin"], variable: "--f-sans" });
+const serif = Lora({ subsets: ["latin"], variable: "--f-serif", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: "Minha Estante",
-  description: "Minha estante pessoal de leituras",
+  description: "Meu diário de leituras",
 };
-export const viewport: Viewport = { themeColor: "#f6f0e6" };
+export const viewport: Viewport = { themeColor: "#f3e9d6" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`${hand.variable} ${sans.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   );

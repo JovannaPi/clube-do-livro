@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search, Plus, LayoutGrid, List, Library, Heart, X } from "lucide-react";
-import type { Livro, Status } from "@/lib/types";
+import type { Colecao, Livro, Status } from "@/lib/types";
 import { corDoLivro, hash } from "@/lib/theme";
 import { normalizar } from "@/lib/utils";
 import { useCabem } from "@/lib/hooks";
@@ -21,7 +21,7 @@ const FILTROS: { id: Filtro; label: string }[] = [
 ];
 const STATUS_LABEL: Record<Status, string> = { lendo: "Lendo", quero_ler: "Quero ler", lido: "Lido" };
 
-export default function Estante({ livros, onAbrir, onNovo }: { livros: Livro[]; onAbrir: (id: string) => void; onNovo: () => void }) {
+export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros: Livro[]; colecoes: Colecao[]; onAbrir: (id: string) => void; onNovo: () => void }) {
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [ordem, setOrdem] = useState<Ordem>("titulo");
   const [busca, setBusca] = useState("");
@@ -29,12 +29,15 @@ export default function Estante({ livros, onAbrir, onNovo }: { livros: Livro[]; 
   const [genero, setGenero] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [serie, setSerie] = useState<string | null>(null);
+  const [colecao, setColecao] = useState<string | null>(null);
   const [verFacetas, setVerFacetas] = useState(false);
 
   const contagem = useMemo(() => ({
     todos: livros.length, favoritos: livros.filter(l => l.favorito).length,
     lendo: livros.filter(l => l.status === "lendo").length, quero_ler: livros.filter(l => l.status === "quero_ler").length, lido: livros.filter(l => l.status === "lido").length,
   }), [livros]);
+
+  const contColecoes = useMemo(() => colecoes.map(c => [c.id, c.nome, livros.filter(l => l.colecoes?.includes(c.id)).length] as const).filter(x => x[2] > 0), [colecoes, livros]);
 
   const facetas = useMemo(() => {
     const cont = (f: (l: Livro) => string[]) => {
@@ -57,11 +60,13 @@ export default function Estante({ livros, onAbrir, onNovo }: { livros: Livro[]; 
       .filter(l => !genero || l.genero === genero)
       .filter(l => !tag || l.tags?.includes(tag))
       .filter(l => !serie || l.serie === serie)
+      .filter(l => !colecao || l.colecoes?.includes(colecao))
       .filter(l => !q || [l.titulo, l.autor, l.serie, l.genero, ...(l.tags ?? [])].some(c => normalizar(c).includes(q)))
       .sort((a, b) => cmp[ordem](a, b) || a.titulo.localeCompare(b.titulo, "pt-BR"));
-  }, [livros, filtro, busca, ordem, genero, tag, serie]);
+  }, [livros, filtro, busca, ordem, genero, tag, serie, colecao]);
 
-  const filtrosAtivos = [genero && ["Gênero", genero, () => setGenero(null)], tag && ["Tag", tag, () => setTag(null)], serie && ["Série", serie, () => setSerie(null)]].filter(Boolean) as [string, string, () => void][];
+  const nomeColecao = colecoes.find(c => c.id === colecao)?.nome;
+  const filtrosAtivos = [colecao && nomeColecao && ["Coleção", nomeColecao, () => setColecao(null)], genero && ["Gênero", genero, () => setGenero(null)], tag && ["Tag", tag, () => setTag(null)], serie && ["Série", serie, () => setSerie(null)]].filter(Boolean) as [string, string, () => void][];
 
   return (
     <div>
@@ -97,10 +102,16 @@ export default function Estante({ livros, onAbrir, onNovo }: { livros: Livro[]; 
         ))}
       </div>
 
-      {(facetas.generos.length > 0 || facetas.tags.length > 0 || facetas.series.length > 0) && (
+      {(facetas.generos.length > 0 || facetas.tags.length > 0 || facetas.series.length > 0 || contColecoes.length > 0) && (
         <details style={{ margin: "8px 0 4px" }} open={verFacetas} onToggle={e => setVerFacetas(e.currentTarget.open)}>
-          <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>Gêneros, séries e tags</summary>
+          <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 700, color: "var(--ink-soft)" }}>Gêneros, séries, tags e coleções</summary>
           <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
+            {contColecoes.length > 0 && (
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <span className="eyebrow" style={{ width: 52, flex: "none" }}>Coleção</span>
+                {contColecoes.map(([id, nome, n]) => <button key={id} className="chip" aria-pressed={colecao === id} onClick={() => setColecao(colecao === id ? null : id)}>{nome} <span className="chip-count">{n}</span></button>)}
+              </div>
+            )}
             {([["Gênero", facetas.generos, genero, setGenero], ["Série", facetas.series, serie, setSerie], ["Tag", facetas.tags, tag, setTag]] as const).map(([nome, itens, sel, set]) => itens.length > 0 && (
               <div key={nome} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <span className="eyebrow" style={{ width: 52, flex: "none" }}>{nome}</span>
@@ -117,17 +128,19 @@ export default function Estante({ livros, onAbrir, onNovo }: { livros: Livro[]; 
         </div>
       )}
 
-      <div key={`${visao}-${filtro}-${genero}-${tag}-${serie}`} className="view-enter" style={{ marginTop: 28 }}>
+      <div key={`${visao}-${filtro}-${genero}-${tag}-${serie}-${colecao}`} className="view-enter" style={{ marginTop: 28 }}>
         {livros.length === 0 ? (
           <Vazio titulo="Sua estante está vazia" texto="Adicione o primeiro livro para começar." acao={<button className="btn btn-primary" onClick={onNovo}><Plus size={16} /> Adicionar livro</button>} />
         ) : visiveis.length === 0 ? (
-          <Vazio titulo="Nada por aqui" texto="Nenhum título combina com a busca ou os filtros." acao={<button className="btn" onClick={() => { setBusca(""); setFiltro("todos"); setGenero(null); setTag(null); setSerie(null); }}>Limpar filtros</button>} />
+          <Vazio titulo="Nada por aqui" texto="Nenhum título combina com a busca ou os filtros." acao={<button className="btn" onClick={() => { setBusca(""); setFiltro("todos"); setGenero(null); setTag(null); setSerie(null); setColecao(null); }}>Limpar filtros</button>} />
         ) : visao === "capas" ? (
           <div className="grid-capas">
             {visiveis.map((l, i) => (
               <button key={l.id} className="capa-item reveal" style={{ "--i": i } as React.CSSProperties} onClick={() => onAbrir(l.id)} aria-label={l.titulo}>
                 <Capa livro={l}>
                   {l.favorito && <span className="capa-badge" aria-label="Favorito"><Heart size={13} fill="currentColor" /></span>}
+                  {l.status === "lido" && <span className="carimbo" aria-hidden>LIDO{l.dataFim ? <small>{new Date(l.dataFim + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</small> : null}</span>}
+                  {l.status === "lendo" && <span className="marcador" aria-hidden />}
                   {l.status === "lendo" && l.paginas ? <span className="mini-progress"><i style={{ width: `${Math.min(100, ((l.paginasLidas ?? 0) / l.paginas) * 100)}%` }} /></span> : null}
                 </Capa>
                 <span className="capa-meta" style={{ display: "block" }}>

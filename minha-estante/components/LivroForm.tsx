@@ -5,6 +5,7 @@ import type { Livro } from "@/lib/types";
 import { GENERO_CORES } from "@/lib/theme";
 import { lerTags } from "@/lib/utils";
 import { useEscape } from "@/lib/hooks";
+import BuscaLivro from "./BuscaLivro";
 
 type Props = { inicial?: Livro; generosExtras: string[]; onSalvar: (dados: Partial<Livro>) => Promise<void>; onFechar: () => void };
 const num = (v: string) => (v === "" ? undefined : Math.max(0, Number(v)));
@@ -38,6 +39,8 @@ export default function LivroForm({ inicial, generosExtras, onSalvar, onFechar }
       <form className="dialog" role="dialog" aria-modal="true" aria-label={inicial ? "Editar título" : "Novo título"} onClick={e => e.stopPropagation()} onSubmit={enviar}>
         <div className="eyebrow">{inicial ? "Editar" : "Cadastrar"}</div>
         <h2 className="display" style={{ fontSize: 28, margin: "6px 0 22px" }}>{inicial ? "Editar título" : "Novo título"}</h2>
+
+        <BuscaLivro onEscolher={d => setForm(f => ({ ...f, ...d }))} />
 
         <div style={{ display: "grid", gap: 14 }}>
           <label className="field"><span>Título *</span><input className="input" autoFocus required value={form.titulo ?? ""} onChange={e => set("titulo", e.target.value)} placeholder="Ex: A Vilã Reencarnada…" /></label>

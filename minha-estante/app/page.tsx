@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, BookOpen, Home, Moon, Quote, Sun } from "lucide-react";
+import { BarChart3, BookOpen, Home, Layers, Moon, Quote, Sun } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
-import type { Frase, Livro, Meta } from "@/lib/types";
+import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
 import Inicio from "@/components/Inicio";
 import Estante from "@/components/Estante";
 import Frases from "@/components/Frases";
+import Colecoes from "@/components/Colecoes";
 import Estatisticas from "@/components/Estatisticas";
 import LivroDetalhe from "@/components/LivroDetalhe";
 import LivroForm from "@/components/LivroForm";
@@ -17,6 +18,7 @@ import Celebracao from "@/components/Celebracao";
 const TABS = [
   { id: "inicio", label: "Início", icon: Home },
   { id: "estante", label: "Estante", icon: BookOpen },
+  { id: "colecoes", label: "Coleções", icon: Layers },
   { id: "frases", label: "Frases", icon: Quote },
   { id: "stats", label: "Estatísticas", icon: BarChart3 },
 ] as const;
@@ -27,6 +29,7 @@ export default function MinhaEstante() {
   const [isDark, setIsDark] = useState(false);
   const [livros, setLivros] = useState<Livro[] | null>(null);
   const [frases, setFrases] = useState<Frase[]>([]);
+  const [colecoes, setColecoes] = useState<Colecao[]>([]);
   const [meta, setMeta] = useState<Meta>({ ano: new Date().getFullYear(), meta: 12 });
   const [erro, setErro] = useState("");
   const [abertoId, setAbertoId] = useState<string | null>(null);
@@ -38,6 +41,7 @@ export default function MinhaEstante() {
     const unsubs = [
       onSnapshot(query(collection(db, "estante_livros"), orderBy("titulo")), s => setLivros(s.docs.map(d => ({ id: d.id, ...d.data() } as Livro))), onErr),
       onSnapshot(query(collection(db, "estante_frases"), orderBy("criadoEm", "desc")), s => setFrases(s.docs.map(d => ({ id: d.id, ...d.data() } as Frase))), onErr),
+      onSnapshot(query(collection(db, "estante_colecoes"), orderBy("nome")), s => setColecoes(s.docs.map(d => ({ id: d.id, ...d.data() } as Colecao))), onErr),
       onSnapshot(doc(db, "estante_config", "meta"), s => { if (s.exists()) setMeta(s.data() as Meta); }, onErr),
     ];
     return () => unsubs.forEach(u => u());
@@ -93,7 +97,8 @@ export default function MinhaEstante() {
         ) : (
           <div key={tab} className="view-enter">
             {tab === "inicio" && <Inicio livros={lista} frases={frases} meta={meta} onAbrir={setAbertoId} onNovo={() => setForm("novo")} onIr={irPara} />}
-            {tab === "estante" && <Estante livros={lista} onAbrir={setAbertoId} onNovo={() => setForm("novo")} />}
+            {tab === "estante" && <Estante livros={lista} colecoes={colecoes} onAbrir={setAbertoId} onNovo={() => setForm("novo")} />}
+            {tab === "colecoes" && <Colecoes colecoes={colecoes} livros={lista} onAbrir={setAbertoId} />}
             {tab === "frases" && <Frases frases={frases} livros={lista} />}
             {tab === "stats" && <Estatisticas livros={lista} meta={meta} />}
           </div>
@@ -106,7 +111,7 @@ export default function MinhaEstante() {
         ))}
       </nav>
 
-      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={frases} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} />}
+      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={frases} colecoes={colecoes} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} />}
       {form && (form === "novo" || aberto) && (
         <LivroForm inicial={form === "editar" ? aberto ?? undefined : undefined} generosExtras={Array.from(new Set(lista.map(l => l.genero).filter(Boolean) as string[]))} onSalvar={salvarForm} onFechar={() => setForm(null)} />
       )}
