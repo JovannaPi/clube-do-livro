@@ -7,6 +7,7 @@ import { criarFrase, mudarStatus, registrarMinutos, registrarProgresso } from "@
 import { hoje, unidade } from "@/lib/utils";
 import { useEscape } from "@/lib/hooks";
 import Capa from "./Capa";
+import { GatoLendo } from "./Ilustracoes";
 
 type Props = { livro: Livro; onFechar: () => void; onConcluido: (l: Livro) => void };
 type Cronometro = { livroId: string; acumulado: number; inicio: number | null };
@@ -91,8 +92,8 @@ export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
 
   async function guardarFrase() {
     if (!texto.trim()) return;
-    await criarFrase({ texto: texto.trim(), livro: livro.titulo, autor: livro.autor });
-    setTexto(""); setFraseAberta(false); setAviso("Frase guardada no caderno.");
+    await criarFrase({ texto: texto.trim(), livro: livro.titulo, autor: livro.autor, pagina: total && pos > 0 ? pos : undefined });
+    setTexto(""); setFraseAberta(false); setAviso(`Frase guardada no caderno${total && pos > 0 ? ` (página ${pos})` : ""}.`);
   }
   async function concluir() {
     clearTimeout(timer.current);
@@ -115,6 +116,7 @@ export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
 
       <div className="leitura-corpo">
         <div className="leitura-capa"><Capa livro={livro} /></div>
+        <GatoLendo largura={96} />
         <h2 className="leitura-titulo">{livro.titulo}</h2>
         {livro.autor && <div className="muted" style={{ fontSize: 14 }}>{livro.autor}</div>}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Clock, Pencil, Heart, Trash2, X } from "lucide-react";
+import { BookOpen, Clock, Pencil, Share2, Heart, Trash2, X } from "lucide-react";
 import type { Colecao, Frase, Livro, Status } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { diasDeLeitura, formatarData, unidade } from "@/lib/utils";
@@ -8,10 +8,16 @@ import { useEscape, useTilt } from "@/lib/hooks";
 import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
+import { LinhaDoTempo, Selos } from "./DiarioLivro";
+import ImagemDialog from "./ImagemDialog";
+import { cartaoDoLivro } from "@/lib/imagens";
+import { useState } from "react";
 
-type Props = { livro: Livro; frases: Frase[]; colecoes: Colecao[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void; onLer?: (id: string) => void };
+type Props = { livro: Livro; frases: Frase[]; colecoes: Colecao[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void; onLer?: (id: string) => void; todos?: Livro[] };
 
-export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onEditar, onConcluido, onLer }: Props) {
+export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onEditar, onConcluido, onLer, todos = [] }: Props) {
+  const [cartao, setCartao] = useState(false);
+  const [fraseCartao, setFraseCartao] = useState("");
   useEscape(true, onFechar);
   const tilt = useTilt(9);
   const dias = l.status === "lido" ? diasDeLeitura(l.dataInicio, l.dataFim) : null;
@@ -84,6 +90,11 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
           </div>
         )}
 
+        <Selos livro={l} todos={todos} />
+        <LinhaDoTempo livro={l} frases={frases} />
+
+        {l.status === "lido" && <button className="btn btn-sm" style={{ marginBottom: 22 }} onClick={() => setCartao(true)}><Share2 size={14} /> Cartão para compartilhar</button>}
+
         {l.sinopse && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Sinopse</div><div className="note-box">{l.sinopse}</div></div>}
         {l.resenha && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Resenha & teorias</div><div className="note-box resenha" style={{ whiteSpace: "pre-wrap" }}>{l.resenha}</div></div>}
 
@@ -100,13 +111,24 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
           <div style={{ marginBottom: 20 }}>
             <div className="eyebrow" style={{ marginBottom: 8 }}>Frases marcadas ({citacoes.length})</div>
             <div style={{ display: "grid", gap: 10 }}>
-              {citacoes.map(f => <div key={f.id} className="note-box display" style={{ fontStyle: "italic", fontSize: 16, lineHeight: 1.5 }}>{f.texto}</div>)}
+              {citacoes.map(f => <div key={f.id} className="note-box display" style={{ fontStyle: "italic", fontSize: 16, lineHeight: 1.5 }}>{f.texto}{f.pagina ? <span className="muted" style={{ fontStyle: "normal", fontSize: 12, marginLeft: 8 }}>p. {f.pagina}</span> : null}</div>)}
             </div>
           </div>
         )}
 
         <button className="btn btn-danger btn-sm" style={{ marginTop: 12 }} onClick={remover}><Trash2 size={14} /> Remover da estante</button>
       </aside>
+      {cartao && (
+        <ImagemDialog titulo="Cartão do livro" arquivo={`${l.titulo.replace(/[^\w]+/g, "-").toLowerCase()}.png`} texto={`Terminei “${l.titulo}”!`} chave={`${l.id}|${fraseCartao}`}
+          gerar={() => cartaoDoLivro(l, fraseCartao || undefined)} onFechar={() => setCartao(false)}
+          controles={citacoes.length > 0 ? (
+            <label className="field" style={{ marginBottom: 12 }}><span>Frase no cartão</span>
+              <select className="input" value={fraseCartao} onChange={e => setFraseCartao(e.target.value)}>
+                <option value="">Sem frase</option>
+                {citacoes.map(f => <option key={f.id} value={f.texto}>{f.texto.slice(0, 60)}{f.texto.length > 60 ? "…" : ""}</option>)}
+              </select>
+            </label>) : undefined} />
+      )}
     </div>
   );
 }

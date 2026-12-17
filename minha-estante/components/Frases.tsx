@@ -29,7 +29,7 @@ export default function Frases({ frases, livros }: { frases: Frase[]; livros: Li
     if (!pode) return;
     setSalvando(true); setErro("");
     try {
-      await criarFrase({ texto: form.texto!.trim(), livro: form.livro!.trim(), autor: form.autor?.trim() || undefined });
+      await criarFrase({ texto: form.texto!.trim(), livro: form.livro!.trim(), autor: form.autor?.trim() || undefined, pagina: form.pagina || undefined });
       fechar();
     } catch { setErro("Não consegui salvar. Tente de novo."); }
     setSalvando(false);
@@ -63,7 +63,7 @@ export default function Frases({ frases, livros }: { frases: Frase[]; livros: Li
             <span className="mark" aria-hidden>“</span>
             <blockquote className="q" style={{ margin: 0 }}>{f.texto}</blockquote>
             <figcaption style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 16 }}>
-              <span className="muted" style={{ fontSize: 12, fontWeight: 700 }}>{f.livro}{f.autor ? ` · ${f.autor}` : ""}</span>
+              <span className="muted" style={{ fontSize: 12, fontWeight: 700 }}>{f.livro}{f.autor ? ` · ${f.autor}` : ""}{f.pagina ? ` · p. ${f.pagina}` : ""}</span>
               <button className="icon-btn" style={{ width: 32, height: 32 }} aria-label="Remover frase" title="Remover" onClick={() => confirm("Remover esta frase?") && excluirFrase(f.id)}><Trash2 size={14} /></button>
             </figcaption>
           </figure>
@@ -77,6 +77,7 @@ export default function Frases({ frases, livros }: { frases: Frase[]; livros: Li
             <div style={{ display: "grid", gap: 14 }}>
               <label className="field"><span>Frase *</span><textarea className="input" autoFocus rows={4} value={form.texto ?? ""} onChange={e => setForm(f => ({ ...f, texto: e.target.value }))} /></label>
               <label className="field"><span>Livro *</span><input className="input" list="fr-livros" value={form.livro ?? ""} onChange={e => setForm(f => ({ ...f, livro: e.target.value }))} /><datalist id="fr-livros">{livros.map(l => <option key={l.id} value={l.titulo} />)}</datalist></label>
+              <label className="field"><span>Página</span><input className="input" type="number" inputMode="numeric" min={1} value={form.pagina ?? ""} onChange={e => setForm(f => ({ ...f, pagina: e.target.value ? Number(e.target.value) : undefined }))} placeholder="Opcional" /></label>
               <label className="field"><span>Autor</span><input className="input" value={form.autor ?? ""} onChange={e => setForm(f => ({ ...f, autor: e.target.value }))} placeholder="Opcional" /></label>
             </div>
             {erro && <div role="alert" style={{ color: "var(--danger)", fontSize: 13, fontWeight: 600, marginTop: 12 }}>{erro}</div>}

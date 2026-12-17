@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, Plus, LayoutGrid, List, Library, Heart, X } from "lucide-react";
+import { Dices, Search, Plus, LayoutGrid, List, Library, Heart, X } from "lucide-react";
 import type { Colecao, Livro, Status } from "@/lib/types";
 import { corDoLivro, hash } from "@/lib/theme";
 import { normalizar } from "@/lib/utils";
 import { useCabem } from "@/lib/hooks";
 import Capa from "./Capa";
 import { Divisor, Gato } from "./Ilustracoes";
+import Sorteio from "./Sorteio";
 
 type Filtro = "todos" | "favoritos" | Status;
 type Ordem = "titulo" | "recentes" | "nota";
@@ -23,6 +24,7 @@ const FILTROS: { id: Filtro; label: string }[] = [
 const STATUS_LABEL: Record<Status, string> = { lendo: "Lendo", quero_ler: "Quero ler", lido: "Lido" };
 
 export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros: Livro[]; colecoes: Colecao[]; onAbrir: (id: string) => void; onNovo: () => void }) {
+  const [sorteio, setSorteio] = useState(false);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [ordem, setOrdem] = useState<Ordem>("titulo");
   const [busca, setBusca] = useState("");
@@ -76,8 +78,12 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
           <div className="eyebrow">Biblioteca</div>
           <h1 className="h1" style={{ marginTop: 8 }}>Minha estante</h1><Divisor />
         </div>
-        <button className="btn btn-primary" onClick={onNovo}><Plus size={16} /> Novo título</button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {livros.some(l => l.status === "quero_ler") && <button className="btn" onClick={() => setSorteio(true)}><Dices size={16} /> Me surpreenda</button>}
+          <button className="btn btn-primary" onClick={onNovo}><Plus size={16} /> Novo título</button>
+        </div>
       </div>
+      {sorteio && <Sorteio livros={livros} colecoes={colecoes} onAbrir={onAbrir} onFechar={() => setSorteio(false)} />}
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         <label style={{ position: "relative", flex: "1 1 240px", minWidth: 0 }}>

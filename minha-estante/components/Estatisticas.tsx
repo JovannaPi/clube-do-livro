@@ -2,14 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import type { Livro, Meta } from "@/lib/types";
+import type { Frase, Livro, Meta } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { anoConclusao, diasDeLeitura, isoLocal, MESES } from "@/lib/utils";
 import { useContagem } from "@/lib/hooks";
 import { salvarMeta } from "@/lib/store";
 import { Divisor } from "./Ilustracoes";
+import EstanteDoAno from "./EstanteDoAno";
+import Retrospectiva from "./Retrospectiva";
 
-export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: Meta }) {
+export default function Estatisticas({ livros, frases = [], meta, onAbrir = () => {} }: { livros: Livro[]; frases?: Frase[]; meta: Meta; onAbrir?: (id: string) => void }) {
+  const [retro, setRetro] = useState(false);
   const anos = useMemo(() => {
     const s = new Set<number>([meta.ano, new Date().getFullYear()]);
     livros.forEach(l => { if (l.status === "lido") { const a = anoConclusao(l); if (a) s.add(a); } });
@@ -63,10 +66,14 @@ export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: 
     <div>
       <div className="section-head" style={{ alignItems: "flex-end", marginBottom: 22 }}>
         <div><div className="eyebrow">Seu ano em livros</div><h1 className="h1" style={{ marginTop: 8 }}>Estatísticas</h1><Divisor /></div>
-        <select className="input" aria-label="Ano" style={{ width: "auto", borderRadius: 999 }} value={ano} onChange={e => setAno(Number(e.target.value))}>
-          {anos.map(a => <option key={a} value={a}>{a}</option>)}
-        </select>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <button className="btn" onClick={() => setRetro(true)}>Retrospectiva {ano}</button>
+          <select className="input" aria-label="Ano" style={{ width: "auto", borderRadius: 999 }} value={ano} onChange={e => setAno(Number(e.target.value))}>
+            {anos.map(a => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </div>
       </div>
+      {retro && <Retrospectiva livros={livros} frases={frases} ano={ano} onFechar={() => setRetro(false)} onAbrir={onAbrir} />}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 18 }}>
         <section className="card reveal" style={{ padding: 28, display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
@@ -104,6 +111,10 @@ export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: 
           ].map(([n, l]) => <div key={l}><div className="display" style={{ fontSize: 34, lineHeight: 1 }}>{n}</div><div className="muted" style={{ fontSize: 12, fontWeight: 600, marginTop: 8 }}>{l}</div></div>)}
         </section>
       </div>
+
+      <section className="card reveal" style={{ "--i": 2, padding: 28, marginTop: 18 } as React.CSSProperties}>
+        <EstanteDoAno livros={livros} ano={ano} onAbrir={onAbrir} />
+      </section>
 
       <section className="card reveal" style={{ "--i": 2, padding: 28, marginTop: 18 } as React.CSSProperties}>
         <div className="section-head"><h2 className="h2">Livros concluídos por mês</h2><span className="muted" style={{ fontSize: 13 }}>{ano}</span></div>

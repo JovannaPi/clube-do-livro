@@ -50,7 +50,7 @@ export async function registrarProgresso(l: Livro, novoValor: number) {
   await atualizarLivro(l.id, comRegistro(l, v));
 }
 
-export async function criarFrase(f: Pick<Frase, "texto" | "livro" | "autor">) {
+export async function criarFrase(f: Pick<Frase, "texto" | "livro" | "autor"> & { pagina?: number }) {
   await addDoc(collection(db, FRASES), limpar({ ...f, criadoEm: new Date().toISOString() }));
 }
 export async function excluirFrase(id: string) {
