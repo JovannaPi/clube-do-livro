@@ -50,3 +50,12 @@ Papel pontilhado, fitas washi, post-its, carimbos de "LIDO" e capas de tecido ge
 
 - **Instalar:** no Chrome/Android aparece o botão "Instalar app" no rodapé; no iPhone, Compartilhar > Adicionar à Tela de Início. O app abre sem internet (service worker + cache local do Firestore, que sincroniza ao voltar a conexão).
 - **Modo leitura:** botão "Ler agora" na tela inicial e no livro em leitura. Página atual com +/−, atalhos (+5, +10, +20, +50), salvamento automático, cronômetro que mantém a tela acesa e sobrevive a recarregar, resumo da sessão (minutos e páginas por hora) e anotação rápida de frases.
+
+## Mais recursos
+
+- **Me surpreenda:** sorteia o próximo livro da fila (tamanho, coleção, "dá para terminar em uma semana").
+- **Estante do ano e Retrospectiva:** em Estatísticas; as lombadas viram imagem para compartilhar.
+- **Cartão do livro:** em livros lidos, gera uma imagem estilo ex-libris com capa, nota e uma frase.
+- **Linha do tempo e selos:** no detalhe do livro (frases guardam a página; selos por volume e por capítulo).
+- **Meta de tempo:** minutos por dia, alimentada pelo cronômetro do modo leitura.
+- **Gato:** acorda (um olho aberto) quando você leu hoje ou tem sequência de 2+ dias.

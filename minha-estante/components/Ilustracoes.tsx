@@ -1,4 +1,11 @@
+"use client";
+
+import { createContext, useContext } from "react";
+import type { Humor } from "@/lib/utils";
 import type { CSSProperties } from "react";
+
+/** O humor do gato vem do histórico de leitura (ver `humorDoGato`). */
+export const HumorGato = createContext<Humor>("dormindo");
 
 /** Traço levemente irregular, como gravura feita à mão. */
 function Rabisco({ id, escala = 1.6 }: { id: string; escala?: number }) {
@@ -15,9 +22,10 @@ const Estrela = ({ x, y, r = 5 }: { x: number; y: number; r?: number }) => (
 );
 
 /** Mascote da biblioteca: gato preto dormindo sobre uma pilha de livros (inspirado no ex-libris). */
-export function Gato({ largura = 220, estilo }: { largura?: number; estilo?: CSSProperties }) {
+export function Gato({ largura = 220, estilo, humor }: { largura?: number; estilo?: CSSProperties; humor?: Humor }) {
+  const h = humor ?? useContext(HumorGato);
   return (
-    <svg className="gato" width={largura} viewBox="0 0 240 150" role="img" aria-label="Gato preto dormindo sobre uma pilha de livros" style={estilo}>
+    <svg className="gato" width={largura} viewBox="0 0 240 150" role="img" aria-label={h === "alerta" ? "Gato preto com um olho aberto sobre uma pilha de livros" : "Gato preto dormindo sobre uma pilha de livros"} style={estilo}>
       <defs><Rabisco id="rab-gato" /></defs>
       <g filter="url(#rab-gato)" strokeLinecap="round" strokeLinejoin="round">
         {/* livros */}
@@ -43,7 +51,9 @@ export function Gato({ largura = 220, estilo }: { largura?: number; estilo?: CSS
           <path d="M194 92 C198 100 200 110 197 118" />
         </g>
         <g stroke="var(--paper)" strokeWidth="1.8" fill="none">
-          <path d="M57 72 Q62 76 67 72 M73 72 Q78 76 83 72" />
+          {h === "alerta"
+            ? <><path d="M57 72 Q62 76 67 72" /><ellipse cx="78" cy="72" rx="4.5" ry="3.6" fill="var(--paper)" stroke="none" /><ellipse cx="79" cy="72.4" rx="1.6" ry="2.4" fill="var(--ink)" stroke="none" /></>
+            : <path d="M57 72 Q62 76 67 72 M73 72 Q78 76 83 72" />}
           <path d="M52 78 L38 76 M52 81 L40 85 M84 79 L96 77 M84 82 L95 86" strokeWidth="1" />
         </g>
         <path d="M58 55 L55 46 L63 52 Z M76 52 L83 44 L84 54 Z" fill="var(--c-orelha, var(--w-rose))" opacity=".8" />
@@ -76,5 +86,40 @@ export function Divisor() {
       <Ramo tamanho={30} />
       <span />
     </div>
+  );
+}
+
+/** Cabeça do gato para o logo; acorda junto com o gato grande. */
+export function GatoCabeca({ tamanho = 26 }: { tamanho?: number }) {
+  const h = useContext(HumorGato);
+  return (
+    <svg width={tamanho} height={tamanho} viewBox="0 0 26 26" aria-hidden>
+      <path d="M4 12 L5 2 L11 7 Q13 6.5 15 7 L21 2 L22 12 Q23 20 13 22 Q3 20 4 12Z" fill="#26232f" />
+      <path d={h === "alerta" ? "M8.5 13.5 Q10 15 11.5 13.5" : "M8.5 13.5 Q10 15 11.5 13.5 M14.5 13.5 Q16 15 17.5 13.5"} stroke="#f6f0e2" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+      {h === "alerta" && <><ellipse cx="16" cy="13.4" rx="2" ry="1.7" fill="#f6f0e2" /><ellipse cx="16.3" cy="13.5" rx=".8" ry="1.2" fill="#26232f" /></>}
+    </svg>
+  );
+}
+
+/** Gato espiando por cima de um livro aberto (modo leitura). */
+export function GatoLendo({ largura = 150 }: { largura?: number }) {
+  return (
+    <svg className="gato" width={largura} viewBox="0 0 160 100" role="img" aria-label="Gato preto lendo um livro" style={{ color: "var(--ink)" }}>
+      <defs><Rabisco id="rab-lendo" /></defs>
+      <g filter="url(#rab-lendo)" strokeLinecap="round" strokeLinejoin="round">
+        <g fill="var(--ink)">
+          <path d="M52 56 L54 24 L70 40 Q80 37 90 40 L106 24 L108 56 Q112 76 80 78 Q48 76 52 56Z" />
+        </g>
+        <g fill="var(--paper)"><ellipse cx="68" cy="52" rx="6" ry="5.5" /><ellipse cx="92" cy="52" rx="6" ry="5.5" /></g>
+        <g fill="var(--ink)"><ellipse cx="69" cy="55" rx="2.4" ry="3" /><ellipse cx="93" cy="55" rx="2.4" ry="3" /></g>
+        <path d="M77 62 L83 62 L80 66Z" fill="var(--w-rose)" />
+        <g stroke="var(--paper)" strokeWidth="1" opacity=".7"><path d="M50 62 L36 59 M50 66 L38 70 M110 62 L124 59 M110 66 L122 70" /></g>
+        <g stroke="var(--ink)" strokeWidth="2.2" fill="var(--paper)">
+          <path d="M16 96 Q48 84 80 94 Q112 84 144 96 L144 74 Q112 64 80 74 Q48 64 16 74Z" />
+          <path d="M80 74 V94" />
+          <path d="M26 80 Q50 74 72 82 M26 86 Q50 80 72 88 M88 82 Q110 74 134 80 M88 88 Q110 80 134 86" strokeWidth="1" opacity=".5" />
+        </g>
+      </g>
+    </svg>
   );
 }

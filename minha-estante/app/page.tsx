@@ -8,6 +8,7 @@ import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
 import { removerExemplos } from "@/lib/exemplos";
 import { ESTANTE_ANTIGA, importar, pendentes } from "@/lib/importacao";
+import { humorDoGato } from "@/lib/utils";
 import Inicio from "@/components/Inicio";
 import Estante from "@/components/Estante";
 import Frases from "@/components/Frases";
@@ -18,6 +19,7 @@ import LivroForm from "@/components/LivroForm";
 import Celebracao from "@/components/Celebracao";
 import ModoLeitura from "@/components/ModoLeitura";
 import PWA from "@/components/PWA";
+import { GatoCabeca, HumorGato } from "@/components/Ilustracoes";
 
 const TABS = [
   { id: "inicio", label: "Início", icon: Home },
@@ -72,12 +74,12 @@ export default function MinhaEstante() {
   }
 
   return (
-    <>
+    <HumorGato.Provider value={humorDoGato(lista)}>
       <header className="topbar">
         <div className="container topbar-inner">
           <div className="brand">
             <div className="brand-mark" aria-hidden>
-              <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 12 L5 2 L11 7 Q13 6.5 15 7 L21 2 L22 12 Q23 20 13 22 Q3 20 4 12Z" fill="#26232f" /><path d="M8.5 13.5 Q10 15 11.5 13.5 M14.5 13.5 Q16 15 17.5 13.5" stroke="#f6f0e2" strokeWidth="1.3" fill="none" strokeLinecap="round" /></svg>
+              <GatoCabeca />
             </div>
             <div>
               <div className="brand-name">Minha Estante</div>
@@ -109,7 +111,7 @@ export default function MinhaEstante() {
             {tab === "estante" && <Estante livros={lista} colecoes={colecoes} onAbrir={setAbertoId} onNovo={() => setForm("novo")} />}
             {tab === "colecoes" && <Colecoes colecoes={colecoes} livros={lista} onAbrir={setAbertoId} />}
             {tab === "frases" && <Frases frases={frases} livros={lista} />}
-            {tab === "stats" && <Estatisticas livros={lista} meta={meta} />}
+            {tab === "stats" && <Estatisticas livros={lista} frases={frases} meta={meta} onAbrir={setAbertoId} />}
           </div>
         )}
         {livros && (
@@ -134,12 +136,12 @@ export default function MinhaEstante() {
         ))}
       </nav>
 
-      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={frases} colecoes={colecoes} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} onLer={id => { setAbertoId(null); setLendoId(id); }} />}
+      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={frases} colecoes={colecoes} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} onLer={id => { setAbertoId(null); setLendoId(id); }} todos={lista} />}
       {lendoId && lista.find(l => l.id === lendoId) && <ModoLeitura livro={lista.find(l => l.id === lendoId)!} onFechar={() => setLendoId(null)} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} />}
       {form && (form === "novo" || aberto) && (
         <LivroForm inicial={form === "editar" ? aberto ?? undefined : undefined} generosExtras={Array.from(new Set(lista.map(l => l.genero).filter(Boolean) as string[]))} onSalvar={salvarForm} onFechar={() => setForm(null)} />
       )}
       {celebrar && <Celebracao mensagem={celebrar} onFim={fimCelebracao} />}
-    </>
+    </HumorGato.Provider>
   );
 }

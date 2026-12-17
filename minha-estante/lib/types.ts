@@ -41,6 +41,8 @@ export interface Frase {
   texto: string;
   livro: string;
   autor?: string;
+  /** Página do livro onde a frase aparece. */
+  pagina?: number;
   criadoEm: string;
 }
 
@@ -49,6 +51,8 @@ export interface Meta {
   meta: number;
   /** Desafio recorrente: quantos livros concluir por mês. */
   metaMensal?: number;
+  /** Meta diária de tempo de leitura, em minutos. */
+  metaMinutos?: number;
 }
 
 export interface Colecao {

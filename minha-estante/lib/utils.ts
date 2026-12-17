@@ -129,3 +129,50 @@ export function livrosParados(livros: Livro[], limite = 14): { livro: Livro; dia
 export function concluidosNoMes(livros: Livro[], mes: string) {
   return livros.filter(l => l.status === "lido" && (l.dataFim || l.criadoEm || "").slice(0, 7) === mes).length;
 }
+
+/* ───────── tempo de leitura, humor do gato e retrospectiva ───────── */
+
+export function minutosDoDia(livros: Livro[], iso: string) {
+  return livros.reduce((s, l) => s + (l.registros?.filter(r => r.data === iso).reduce((a, r) => a + (r.minutos ?? 0), 0) ?? 0), 0);
+}
+export function minutosTotais(livros: Livro[], ano?: number) {
+  return livros.reduce((s, l) => s + (l.registros ?? []).filter(r => !ano || r.data.startsWith(String(ano))).reduce((a, r) => a + (r.minutos ?? 0), 0), 0);
+}
+
+export type Humor = "dormindo" | "alerta";
+/** O gato acorda (um olho aberto) quando há sequência de leitura de 2+ dias ou se você leu hoje. */
+export function humorDoGato(livros: Livro[]): Humor {
+  const s = sequencias(diasDeLeituraRegistrados(livros));
+  return s.leuHoje || s.atual >= 2 ? "alerta" : "dormindo";
+}
+
+/** Páginas por dia nos últimos 14 dias (0 se não há registros). */
+export function ritmoDiario(l: Livro) {
+  const corte = new Date(); corte.setDate(corte.getDate() - 13);
+  const desde = isoLocal(corte);
+  return (l.registros ?? []).filter(r => r.data >= desde).reduce((s, r) => s + r.paginas, 0) / 14;
+}
+
+/** Livros que provavelmente dá para terminar em uma semana, no seu ritmo (ou 25/dia sem histórico). */
+export function cabeNaSemana(l: Livro, ritmoGeral: number) {
+  if (!l.paginas) return false;
+  const falta = l.paginas - (l.paginasLidas ?? 0);
+  return falta <= Math.max(ritmoGeral, 25) * 7;
+}
+
+export function resumoDoAno(livros: Livro[], ano: number) {
+  const lidos = livros.filter(l => l.status === "lido" && anoConclusao(l) === ano);
+  const paginas = lidos.reduce((s, l) => s + (l.paginas ?? 0), 0);
+  const generos = new Map<string, number>();
+  lidos.forEach(l => l.genero && generos.set(l.genero, (generos.get(l.genero) ?? 0) + 1));
+  const generoFavorito = [...generos.entries()].sort((a, b) => b[1] - a[1])[0] ?? null;
+  const comDias = lidos.map(l => ({ l, d: diasDeLeitura(l.dataInicio, l.dataFim) })).filter((x): x is { l: Livro; d: number } => x.d != null);
+  const maisRapido = comDias.sort((a, b) => a.d - b.d)[0] ?? null;
+  const maisLongo = [...lidos].filter(l => l.paginas).sort((a, b) => b.paginas! - a.paginas!)[0] ?? null;
+  const porMes = Array.from({ length: 12 }, () => 0);
+  lidos.forEach(l => { const m = Number((l.dataFim ?? "").slice(5, 7)); if (m) porMes[m - 1]++; });
+  const topo = Math.max(...porMes);
+  const melhorMes = topo > 0 ? porMes.indexOf(topo) : null;
+  const melhorNota = [...lidos].filter(l => l.nota).sort((a, b) => b.nota! - a.nota!)[0] ?? null;
+  return { lidos, paginas, generoFavorito, maisRapido, maisLongo, melhorMes, melhorNota, minutos: minutosTotais(livros, ano) };
+}

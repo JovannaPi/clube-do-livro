@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Flame, Minus, Plus, Target, BellRing, X } from "lucide-react";
+import { Flame, Minus, Plus, Target, BellRing, Timer, X } from "lucide-react";
 import type { Livro, Meta } from "@/lib/types";
 import { salvarMeta } from "@/lib/store";
-import { concluidosNoMes, diasDeLeituraRegistrados, isoLocal, livrosParados, mesAtual, sequencias } from "@/lib/utils";
+import { concluidosNoMes, diasDeLeituraRegistrados, isoLocal, livrosParados, mesAtual, minutosDoDia, sequencias } from "@/lib/utils";
 
 const CHAVE = "estante-lembretes";
 type Dispensados = Record<string, string>; // id do livro → data (AAAA-MM-DD) até quando fica oculto
@@ -26,6 +26,15 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
     const iso = isoLocal(dt);
     return { iso, on: dias.has(iso), hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
   }), [dias]);
+  const metaMin = meta.metaMinutos;
+  const minHoje = minutosDoDia(livros, isoLocal());
+  const pctMin = metaMin ? Math.min(100, Math.round((minHoje / metaMin) * 100)) : 0;
+  const ajustarMin = (n: number) => salvarMeta({ ...meta, metaMinutos: Math.max(5, (metaMin ?? 15) + n) });
+  const diasTempo = useMemo(() => Array.from({ length: 14 }, (_, k) => {
+    const dt = new Date(); dt.setDate(dt.getDate() - (13 - k));
+    const iso = isoLocal(dt);
+    return { iso, on: !!metaMin && minutosDoDia(livros, iso) >= metaMin, hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
+  }), [livros, metaMin]);
   const nomeMes = new Date().toLocaleDateString("pt-BR", { month: "long" });
 
   return (
@@ -59,6 +68,26 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
           {ultimos.map(d => (
             <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} />{d.letra}</span>
           ))}
+        </div>
+      </section>
+      <section className="postit taped stat" data-w="sun" style={{ "--note": "var(--n-sky)", "--rot": "-.6deg" } as React.CSSProperties} aria-label="Meta de tempo">
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Timer size={16} color="var(--accent)" /><span className="eyebrow">Tempo de leitura</span></div>
+        {metaMin ? (
+          <>
+            <div className="n" style={{ marginTop: 12 }}>{minHoje}<span className="muted" style={{ fontSize: 20 }}>/{metaMin} min</span></div>
+            <div className="progress-line" style={{ margin: "12px 0 8px" }}><i style={{ width: `${pctMin}%` }} /></div>
+            <div className="l" style={{ margin: 0 }}>{minHoje >= metaMin ? "Meta de hoje cumprida! 🌙" : `Faltam ${metaMin - minHoje} min hoje (use o cronômetro do modo leitura)`}</div>
+            <div className="habitos" aria-hidden>
+              {diasTempo.map(d => <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} />{d.letra}</span>)}
+            </div>
+          </>
+        ) : <div className="l" style={{ marginTop: 12 }}>Defina quantos minutos quer ler por dia.</div>}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
+          {metaMin ? <>
+            <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => ajustarMin(-5)} aria-label="Diminuir meta de tempo"><Minus size={14} /></button>
+            <span style={{ fontSize: 13, fontWeight: 700, minWidth: 80, textAlign: "center" }}>{metaMin} min por dia</span>
+            <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => ajustarMin(5)} aria-label="Aumentar meta de tempo"><Plus size={14} /></button>
+          </> : <button className="btn btn-sm btn-primary" onClick={() => ajustarMin(5)}><Plus size={14} /> Criar meta de tempo</button>}
         </div>
       </section>
     </div>
