@@ -48,7 +48,13 @@ export default function Frases({ frases, livros }: { frases: Frase[]; livros: Li
         </div>
       )}
 
-      {frases.length === 0 && <div style={{ textAlign: "center", padding: "64px 20px" }}><div className="display" style={{ fontSize: 26 }}>Nenhuma frase ainda</div><p className="muted">Guarde aqui as passagens que marcaram você.</p></div>}
+      {frases.length === 0 && (
+        <button className="convite-frase" onClick={() => setAberto(true)}>
+          <span className="display" style={{ fontSize: 30, display: "block" }}>Nenhuma frase ainda</span>
+          <span className="q" style={{ display: "block", margin: "10px 0 14px" }}>“Guarde aqui as <mark>passagens que marcaram você</mark>.”</span>
+          <span className="eyebrow">toque para anotar a primeira →</span>
+        </button>
+      )}
 
       <div className="quote-grid">
         {lista.map((f, i) => (

@@ -13,6 +13,7 @@ type Props = { colecoes: Colecao[]; livros: Livro[]; onAbrir: (id: string) => vo
 export default function Colecoes({ colecoes, livros, onAbrir }: Props) {
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const [form, setForm] = useState<"nova" | "editar" | null>(null);
+  const [nomeSugerido, setNomeSugerido] = useState("");
   const [picker, setPicker] = useState(false);
   const aberta = colecoes.find(c => c.id === abertaId) ?? null;
 
@@ -78,11 +79,21 @@ export default function Colecoes({ colecoes, livros, onAbrir }: Props) {
       </div>
 
       {colecoes.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "56px 20px" }}>
-          <Layers size={36} color="var(--accent)" />
-          <div className="display" style={{ fontSize: 26, marginTop: 12 }}>Nenhuma coleção ainda</div>
-          <p className="muted" style={{ margin: "8px auto 20px", maxWidth: 420 }}>Crie listas como “Harry Potter”, “Para presentear” ou “Releituras” e agrupe seus livros nelas.</p>
-          <button className="btn btn-primary" onClick={() => setForm("nova")}><Plus size={16} /> Criar a primeira</button>
+        <div className="colecoes-vazias">
+          <div className="colecoes-grid fantasmas">
+            {["Favoritos da vida", "Lidos em " + new Date().getFullYear(), "Emprestados"].map((n, k) => (
+              <button key={n} className="colecao-fantasma" style={{ "--r": `${[-2.5, 1.5, -1][k]}deg` } as React.CSSProperties} onClick={() => { setNomeSugerido(n); setForm("nova"); }} aria-label={`Usar nome ${n}`}>
+                <Layers size={22} />
+                <span className="display" style={{ fontSize: 24 }}>{n}</span>
+                <span className="muted" style={{ fontSize: 12 }}>toque para criar</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ textAlign: "center", marginTop: 36 }}>
+            <div className="display" style={{ fontSize: 28 }}>Nenhuma coleção ainda</div>
+            <p className="muted" style={{ margin: "8px auto 18px", maxWidth: 420 }}>Crie listas como “Harry Potter”, “Para presentear” ou “Releituras” e agrupe seus livros nelas.</p>
+            <button className="btn btn-primary" onClick={() => { setNomeSugerido(""); setForm("nova"); }}><Plus size={16} /> Criar a primeira</button>
+          </div>
         </div>
       ) : (
         <div className="colecoes-grid">
@@ -109,13 +120,13 @@ export default function Colecoes({ colecoes, livros, onAbrir }: Props) {
         </div>
       )}
 
-      {form === "nova" && <ColecaoForm nomesUsados={colecoes.map(c => c.nome)} onFechar={() => setForm(null)} onSalvar={async d => { await criarColecao(d); setForm(null); }} />}
+      {form === "nova" && <ColecaoForm inicialNome={nomeSugerido} nomesUsados={colecoes.map(c => c.nome)} onFechar={() => setForm(null)} onSalvar={async d => { await criarColecao(d); setForm(null); }} />}
     </div>
   );
 }
 
-function ColecaoForm({ inicial, nomesUsados, onSalvar, onFechar }: { inicial?: Colecao; nomesUsados: string[]; onSalvar: (d: { nome: string; descricao?: string }) => Promise<void>; onFechar: () => void }) {
-  const [nome, setNome] = useState(inicial?.nome ?? "");
+function ColecaoForm({ inicial, inicialNome, nomesUsados, onSalvar, onFechar }: { inicial?: Colecao; inicialNome?: string; nomesUsados: string[]; onSalvar: (d: { nome: string; descricao?: string }) => Promise<void>; onFechar: () => void }) {
+  const [nome, setNome] = useState(inicial?.nome ?? inicialNome ?? "");
   const [descricao, setDescricao] = useState(inicial?.descricao ?? "");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");

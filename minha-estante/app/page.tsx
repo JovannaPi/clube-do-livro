@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
 import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
+import { popularExemplos, removerExemplos } from "@/lib/exemplos";
 import Inicio from "@/components/Inicio";
 import Estante from "@/components/Estante";
 import Frases from "@/components/Frases";
@@ -81,6 +82,7 @@ export default function MinhaEstante() {
               <button key={id} onClick={() => irPara(id)} aria-current={tab === id ? "page" : undefined}><Icon size={16} />{label}</button>
             ))}
           </nav>
+          <span className="exlibris" aria-hidden><small>Ex-Libris</small><b>J.</b><small>{new Date().getFullYear()}</small></span>
           <button className="icon-btn" onClick={alternarTema} aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
         </div>
       </header>
@@ -102,6 +104,13 @@ export default function MinhaEstante() {
             {tab === "frases" && <Frases frases={frases} livros={lista} />}
             {tab === "stats" && <Estatisticas livros={lista} meta={meta} />}
           </div>
+        )}
+        {livros && (
+          <footer className="rodape-demo">
+            {lista.some(l => l.exemplo)
+              ? <button className="link-discreto" onClick={async () => { if (confirm("Remover apenas os livros de exemplo? Os seus livros continuam.")) await removerExemplos(lista); }}>Remover livros de exemplo</button>
+              : <button className="link-discreto" onClick={async () => { if (confirm("Adicionar 9 livros de exemplo à sua estante? Eles ficam marcados e podem ser removidos depois.")) await popularExemplos(); }}>Popular com livros de exemplo</button>}
+          </footer>
         )}
       </main>
 

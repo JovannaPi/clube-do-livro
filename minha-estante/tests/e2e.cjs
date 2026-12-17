@@ -40,6 +40,7 @@ const seed = {
 
   // Estante: visões
   await page.locator('.nav').getByRole('button', { name: 'Estante' }).click(); await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Capas' }).click(); await page.waitForTimeout(500);
   ok('Grade mostra 6 capas', (await page.locator('.grid-capas .capa-item').count()) === 6);
   await page.getByRole('button', { name: 'Lombadas' }).click(); await page.waitForTimeout(900);
   ok('Lombadas mostram 6', (await page.locator('.spine').count()) === 6);

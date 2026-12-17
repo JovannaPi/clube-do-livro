@@ -72,6 +72,7 @@ export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: 
           <div style={{ position: "relative", width: 160, height: 160 }}>
             <svg width="160" height="160" viewBox="0 0 160 160" className="donut" aria-hidden>
               <circle className="bg" cx="80" cy="80" r={R} strokeWidth="12" />
+              <circle className="hl" cx="80" cy="80" r={R} strokeWidth="18" strokeDasharray={C} strokeDashoffset={C * (1 - (metaAno ? pct / 100 : 0))} />
               <circle className="fg" cx="80" cy="80" r={R} strokeWidth="12" strokeDasharray={C} strokeDashoffset={C * (1 - (metaAno ? pct / 100 : 0))} />
             </svg>
             <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center" }}>
@@ -122,7 +123,7 @@ export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: 
           {d.generos.length ? <div style={{ display: "grid", gap: 12 }}>{d.generos.map(([g, n], i) => (
             <div className="hbar" key={g}><span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={g}>{g}</span>
               <div className="track"><i style={{ width: `${(n / d.generos[0][1]) * 100}%`, background: corDoLivro(g, g), "--i": i } as React.CSSProperties} /></div><b>{n}</b></div>
-          ))}</div> : <p className="muted" style={{ fontSize: 14 }}>Marque o gênero dos livros lidos para ver este gráfico.</p>}
+          ))}</div> : <p className="muted" style={{ fontSize: 14 }}>Assim que você terminar sua primeira leitura, seu mapa de gêneros ganha cor aqui.</p>}
         </section>
 
         <section className="card" style={{ padding: 28 }}>

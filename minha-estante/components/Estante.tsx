@@ -25,7 +25,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [ordem, setOrdem] = useState<Ordem>("titulo");
   const [busca, setBusca] = useState("");
-  const [visao, setVisao] = useState<Visao>("capas");
+  const [visao, setVisao] = useState<Visao>("lombadas");
   const [genero, setGenero] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [serie, setSerie] = useState<string | null>(null);
@@ -130,7 +130,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
 
       <div key={`${visao}-${filtro}-${genero}-${tag}-${serie}-${colecao}`} className="view-enter" style={{ marginTop: 28 }}>
         {livros.length === 0 ? (
-          <Vazio titulo="Sua estante está vazia" texto="Adicione o primeiro livro para começar." acao={<button className="btn btn-primary" onClick={onNovo}><Plus size={16} /> Adicionar livro</button>} />
+          <EstanteVazia onNovo={onNovo} />
         ) : visiveis.length === 0 ? (
           <Vazio titulo="Nada por aqui" texto="Nenhum título combina com a busca ou os filtros." acao={<button className="btn" onClick={() => { setBusca(""); setFiltro("todos"); setGenero(null); setTag(null); setSerie(null); setColecao(null); }}>Limpar filtros</button>} />
         ) : visao === "capas" ? (
@@ -140,7 +140,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
                 <Capa livro={l}>
                   {l.favorito && <span className="capa-badge" aria-label="Favorito"><Heart size={13} fill="currentColor" /></span>}
                   {l.status === "lido" && <span className="carimbo" aria-hidden>LIDO{l.dataFim ? <small>{new Date(l.dataFim + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</small> : null}</span>}
-                  {l.status === "lendo" && <span className="marcador" aria-hidden />}
+                  {l.status === "lendo" && <span className="marcador" aria-hidden>{l.paginas ? `${Math.min(100, Math.round(((l.paginasLidas ?? 0) / l.paginas) * 100))}%` : ""}</span>}
                   {l.status === "lendo" && l.paginas ? <span className="mini-progress"><i style={{ width: `${Math.min(100, ((l.paginasLidas ?? 0) / l.paginas) * 100)}%` }} /></span> : null}
                 </Capa>
                 <span className="capa-meta" style={{ display: "block" }}>
@@ -176,6 +176,30 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
   );
 }
 
+function EstanteVazia({ onNovo }: { onNovo: () => void }) {
+  return (
+    <div className="estante-vazia">
+      <div className="shelf-row fantasma" aria-hidden>
+        {[[44, 190], [52, 176], [38, 204]].map(([w, h], i) => <span key={i} className="spine-fantasma" style={{ width: w, height: h, transform: `rotate(${[-2, 0, 1.5][i]}deg)` }} />)}
+        <span className="apoio" />
+        <svg className="vasinho" width="64" height="110" viewBox="0 0 64 110" fill="none">
+          <path d="M32 70 C30 50 18 44 10 30 M32 70 C34 46 46 40 54 22 M32 70 C32 52 32 36 32 14" stroke="var(--ok)" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="12" cy="30" rx="9" ry="5" transform="rotate(-40 12 30)" fill="var(--w-mint)" stroke="var(--ink)" strokeWidth="2" />
+          <ellipse cx="53" cy="22" rx="9" ry="5" transform="rotate(40 53 22)" fill="var(--w-mint)" stroke="var(--ink)" strokeWidth="2" />
+          <ellipse cx="32" cy="12" rx="5" ry="9" fill="var(--w-mint)" stroke="var(--ink)" strokeWidth="2" />
+          <path d="M14 70 H50 L46 106 H18 Z" fill="var(--w-peach)" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+      </div>
+      <div className="shelf-plank" aria-hidden />
+      <div style={{ textAlign: "center", marginTop: -10 }}>
+        <div className="display" style={{ fontSize: 30 }}>Sua estante está vazia</div>
+        <p className="muted" style={{ margin: "8px auto 18px", maxWidth: 380 }}>Toda biblioteca começa com uma primeira lombada. Que história vai inaugurar a sua?</p>
+        <button className="btn btn-primary" onClick={onNovo}><Plus size={16} /> Colocar na estante</button>
+      </div>
+    </div>
+  );
+}
+
 function Vazio({ titulo, texto, acao }: { titulo: string; texto: string; acao: React.ReactNode }) {
   return (
     <div style={{ textAlign: "center", padding: "64px 20px" }}>
@@ -199,7 +223,7 @@ function Prateleira({ livros, onAbrir }: { livros: Livro[]; onAbrir: (id: string
             {linha.map((l, i) => {
               const h = hash(l.titulo);
               const largura = Math.round(Math.min(58, Math.max(34, l.paginas ? 26 + l.paginas / (l.tipoProgresso === "capitulos" ? 6 : 14) : 36 + (h % 14))));
-              const altura = 170 + (h % 46);
+              const altura = Math.round(Math.min(236, Math.max(150, (l.tipoProgresso === "capitulos" ? 150 : 140) + (l.paginas ?? 200) / (l.tipoProgresso === "capitulos" ? 4 : 7) + (h % 18))));
               const cor = corDoLivro(l.titulo, l.genero);
               return (
                 <span key={l.id} className="spine-wrap reveal" style={{ "--i": r * porLinha + i } as React.CSSProperties}>
