@@ -84,7 +84,7 @@ export default function MinhaEstante() {
               <button key={id} onClick={() => irPara(id)} aria-current={tab === id ? "page" : undefined}><Icon size={16} />{label}</button>
             ))}
           </nav>
-          <span className="exlibris" aria-hidden><small>Ex-Libris</small><b>J.</b><small>{new Date().getFullYear()}</small></span>
+          <img className="exlibris" src="/ex-libris.webp" alt="Ex-libris: Minha Biblioteca, Jovanna Pinheiro" width={64} height={64} />
           <button className="icon-btn" onClick={alternarTema} aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
         </div>
       </header>
@@ -109,6 +109,7 @@ export default function MinhaEstante() {
         )}
         {livros && (
           <footer className="rodape-demo">
+            <img className="exlibris-rodape" src="/ex-libris.webp" alt="" width={190} height={190} loading="lazy" />
             {pendentes(ESTANTE_ANTIGA, lista).length > 0 && (
               <p style={{ margin: "0 0 14px" }}><button className="btn btn-sm" disabled={importando} onClick={async () => {
                 const falta = pendentes(ESTANTE_ANTIGA, lista).length;
