@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Flame, Minus, Plus, Target, BellRing, Timer, X } from "lucide-react";
+import { Flame, Minus, MoreHorizontal, Plus, Target, BellRing, Timer, X } from "lucide-react";
 import type { Livro, Meta } from "@/lib/types";
 import { salvarMeta } from "@/lib/store";
 import { concluidosNoMes, diasDeLeituraRegistrados, isoLocal, livrosParados, mesAtual, minutosDoDia, sequencias } from "@/lib/utils";
@@ -26,6 +26,8 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
     const iso = isoLocal(dt);
     return { iso, on: dias.has(iso), hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
   }), [dias]);
+  const [editando, setEditando] = useState<"mes" | "tempo" | null>(null);
+  const alternar = (k: "mes" | "tempo") => setEditando(e => (e === k ? null : k));
   const metaMin = meta.metaMinutos;
   const minHoje = minutosDoDia(livros, isoLocal());
   const pctMin = metaMin ? Math.min(100, Math.round((minHoje / metaMin) * 100)) : 0;
@@ -41,20 +43,21 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
     <div className="desafios">
       <section className="postit taped stat" data-w="rose" aria-label="Desafio do mês">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Target size={16} color="var(--accent)" /><span className="eyebrow">Desafio de {nomeMes}</span></div>
+        <button className="pontos" aria-label="Editar desafio do mês" aria-expanded={editando === "mes"} onClick={() => alternar("mes")}><MoreHorizontal size={18} /></button>
         {alvo ? (
           <>
             <div className="n" style={{ marginTop: 12 }}>{feitos}<span className="muted" style={{ fontSize: 20 }}>/{alvo}</span></div>
             <div className="progress-line" style={{ margin: "12px 0 8px" }}><i style={{ width: `${pct}%` }} /></div>
             <div className="l" style={{ margin: 0 }}>{feitos >= alvo ? "Desafio cumprido! 🎉" : `Faltam ${alvo - feitos} ${alvo - feitos === 1 ? "livro" : "livros"} neste mês`}</div>
           </>
-        ) : <div className="l" style={{ marginTop: 12 }}>Defina quantos livros quer concluir por mês.</div>}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
+        ) : <div className="l" style={{ marginTop: 12 }}>Defina quantos livros quer concluir por mês. Toque nos pontinhos para editar.</div>}
+        {editando === "mes" && <div className="edicao-meta" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
           {alvo ? <>
             <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => ajustar(-1)} aria-label="Diminuir desafio do mês"><Minus size={14} /></button>
             <span style={{ fontSize: 13, fontWeight: 700, minWidth: 64, textAlign: "center" }}>{alvo} por mês</span>
             <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => ajustar(1)} aria-label="Aumentar desafio do mês"><Plus size={14} /></button>
           </> : <button className="btn btn-sm btn-primary" onClick={() => ajustar(1)}><Plus size={14} /> Criar desafio</button>}
-        </div>
+        </div>}
       </section>
 
       <section className="postit taped stat" data-w="sky" aria-label="Sequência de leitura">
@@ -72,6 +75,7 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
       </section>
       <section className="postit taped stat" data-w="sun" style={{ "--note": "var(--n-sky)", "--rot": "-.6deg" } as React.CSSProperties} aria-label="Meta de tempo">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Timer size={16} color="var(--accent)" /><span className="eyebrow">Tempo de leitura</span></div>
+        <button className="pontos" aria-label="Editar meta de tempo" aria-expanded={editando === "tempo"} onClick={() => alternar("tempo")}><MoreHorizontal size={18} /></button>
         {metaMin ? (
           <>
             <div className="n" style={{ marginTop: 12 }}>{minHoje}<span className="muted" style={{ fontSize: 20 }}>/{metaMin} min</span></div>
@@ -81,14 +85,14 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
               {diasTempo.map(d => <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} />{d.letra}</span>)}
             </div>
           </>
-        ) : <div className="l" style={{ marginTop: 12 }}>Defina quantos minutos quer ler por dia.</div>}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
+        ) : <div className="l" style={{ marginTop: 12 }}>Defina quantos minutos quer ler por dia. Toque nos pontinhos para editar.</div>}
+        {editando === "tempo" && <div className="edicao-meta" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14 }}>
           {metaMin ? <>
             <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => ajustarMin(-5)} aria-label="Diminuir meta de tempo"><Minus size={14} /></button>
             <span style={{ fontSize: 13, fontWeight: 700, minWidth: 80, textAlign: "center" }}>{metaMin} min por dia</span>
             <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => ajustarMin(5)} aria-label="Aumentar meta de tempo"><Plus size={14} /></button>
           </> : <button className="btn btn-sm btn-primary" onClick={() => ajustarMin(5)}><Plus size={14} /> Criar meta de tempo</button>}
-        </div>
+        </div>}
       </section>
     </div>
   );

@@ -139,6 +139,7 @@ const lerDb = page => page.evaluate(() => JSON.parse(localStorage.getItem('estan
     ok('Lembrete: manter a sequência', await page.getByText(/manter sua sequência de/).isVisible());
     ok('Lembrete: livro parado há 45 dias', await page.getByText(/Livro Esquecido.*parado há 45 dias/).isVisible());
     await page.screenshot({ path: OUT + 'n4-inicio-lembretes.png' });
+    await page.getByRole('button', { name: 'Editar desafio do mês' }).click();
     await page.getByRole('button', { name: 'Criar desafio' }).click(); await page.waitForTimeout(500);
     ok('Desafio do mês criado (1 de 1 já concluído)', await page.getByRole('region', { name: 'Desafio do mês' }).innerText().then(t => t.includes('1/1') && t.includes('cumprido')));
     await page.getByLabel('Aumentar desafio do mês').click(); await page.waitForTimeout(400);
