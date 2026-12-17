@@ -25,6 +25,8 @@ export interface Livro {
   /** Histórico de leitura: páginas/capítulos lidos por dia. */
   registros?: Registro[];
   criadoEm?: string;
+  /** Livro de demonstração (botão "Popular com exemplos"). */
+  exemplo?: boolean;
 }
 
 export interface Registro {

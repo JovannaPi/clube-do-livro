@@ -30,7 +30,7 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
 
   return (
     <div className="desafios">
-      <section className="postit stat" aria-label="Desafio do mês">
+      <section className="postit taped stat" data-w="rose" aria-label="Desafio do mês">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Target size={16} color="var(--accent)" /><span className="eyebrow">Desafio de {nomeMes}</span></div>
         {alvo ? (
           <>
@@ -48,7 +48,7 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
         </div>
       </section>
 
-      <section className="postit stat" aria-label="Sequência de leitura">
+      <section className="postit taped stat" data-w="sky" aria-label="Sequência de leitura">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Flame size={16} color={seq.atual ? "var(--brass)" : "var(--ink-soft)"} /><span className="eyebrow">Sequência</span></div>
         <div className="n" style={{ marginTop: 12 }}>{seq.atual}<span className="muted" style={{ fontSize: 20 }}> {seq.atual === 1 ? "dia" : "dias"}</span></div>
         <div className="l" style={{ marginTop: 10 }}>

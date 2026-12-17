@@ -121,7 +121,7 @@ const lerDb = page => page.evaluate(() => JSON.parse(localStorage.getItem('estan
     await nav(page, 'Estante'); await page.waitForTimeout(400);
     await page.getByText('Gêneros, séries, tags e coleções').click();
     await page.getByRole('button', { name: /^Bruxos/ }).click(); await page.waitForTimeout(400);
-    ok('Filtro por coleção na estante = 1', (await page.locator('.grid-capas .capa-item').count()) === 1);
+    ok('Filtro por coleção na estante = 1', (await page.locator('.spine').count()) === 1);
     // excluir
     await nav(page, 'Coleções'); await page.locator('.colecao-card').click();
     page.once('dialog', d => d.accept());
