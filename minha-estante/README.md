@@ -45,3 +45,8 @@ tests/          Firestore falso e teste e2e
 ## Identidade visual: diário aconchegante
 
 Papel pontilhado, fitas washi, post-its, carimbos de "LIDO" e capas de tecido geradas (padrão e cor por gênero/título, com etiqueta escrita à mão). Fontes: Caveat (manuscrito), Nunito e Lora. O modo escuro é o "caderno à luz de abajur". Animações respeitam `prefers-reduced-motion`.
+
+## App instalável e modo leitura
+
+- **Instalar:** no Chrome/Android aparece o botão "Instalar app" no rodapé; no iPhone, Compartilhar > Adicionar à Tela de Início. O app abre sem internet (service worker + cache local do Firestore, que sincroniza ao voltar a conexão).
+- **Modo leitura:** botão "Ler agora" na tela inicial e no livro em leitura. Página atual com +/−, atalhos (+5, +10, +20, +50), salvamento automático, cronômetro que mantém a tela acesa e sobrevive a recarregar, resumo da sessão (minutos e páginas por hora) e anotação rápida de frases.

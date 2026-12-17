@@ -32,6 +32,8 @@ export interface Livro {
 export interface Registro {
   data: string; // AAAA-MM-DD
   paginas: number;
+  /** Minutos de leitura cronometrados no dia (Modo leitura). */
+  minutos?: number;
 }
 
 export interface Frase {

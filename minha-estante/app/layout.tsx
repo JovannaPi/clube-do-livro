@@ -9,6 +9,9 @@ const serif = Lora({ subsets: ["latin"], variable: "--f-serif", style: ["normal"
 export const metadata: Metadata = {
   title: "Minha Estante",
   description: "Meu diário de leituras",
+  applicationName: "Minha Estante",
+  appleWebApp: { capable: true, title: "Estante", statusBarStyle: "default" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 export const viewport: Viewport = { themeColor: "#f6f0e2" };
 
