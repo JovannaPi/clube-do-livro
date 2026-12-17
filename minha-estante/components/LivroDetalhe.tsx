@@ -1,0 +1,102 @@
+"use client";
+
+import { Clock, Pencil, Heart, Trash2, X } from "lucide-react";
+import type { Frase, Livro, Status } from "@/lib/types";
+import { corDoLivro } from "@/lib/theme";
+import { diasDeLeitura, formatarData, unidade } from "@/lib/utils";
+import { useEscape, useTilt } from "@/lib/hooks";
+import { atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
+import Capa from "./Capa";
+import ProgressoControle from "./ProgressoControle";
+
+type Props = { livro: Livro; frases: Frase[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void };
+
+export default function LivroDetalhe({ livro: l, frases, onFechar, onEditar, onConcluido }: Props) {
+  useEscape(true, onFechar);
+  const tilt = useTilt(9);
+  const dias = l.status === "lido" ? diasDeLeitura(l.dataInicio, l.dataFim) : null;
+  const citacoes = frases.filter(f => f.livro.trim().toLowerCase() === l.titulo.trim().toLowerCase());
+  const cor = corDoLivro(l.titulo, l.genero);
+
+  async function status(s: Status) {
+    if (s === l.status) return;
+    await mudarStatus(l, s);
+    if (s === "lido") onConcluido(l);
+  }
+  async function remover() {
+    if (!confirm(`Remover "${l.titulo}" da estante? Isso não pode ser desfeito.`)) return;
+    await excluirLivro(l.id);
+    onFechar();
+  }
+
+  return (
+    <div className="overlay" onClick={onFechar}>
+      <aside className="sheet" role="dialog" aria-modal="true" aria-label={l.titulo} onClick={e => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}>
+          <button className="icon-btn" onClick={onFechar} aria-label="Fechar"><X size={18} /></button>
+        </div>
+
+        <div className="sheet-hero">
+          <div className="tilt" {...tilt} style={{ width: 128, flex: "none" }}><Capa livro={l} /></div>
+          <div style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
+            <div className="eyebrow" style={{ color: cor }}>{l.genero ?? "Sem gênero"}</div>
+            <h2 className="display" style={{ fontSize: 28, lineHeight: 1.08, margin: "8px 0" }}>{l.titulo}</h2>
+            {l.serie && <div style={{ color: "var(--accent)", fontWeight: 700, fontSize: 13 }}>{l.serie}{l.volume ? ` · vol. ${l.volume}` : ""}</div>}
+            <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{l.autor}</div>
+            {l.paginas ? <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{l.paginas} {unidade(l)}</div> : null}
+            <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 14 }}>
+              <button className="btn btn-sm" aria-pressed={!!l.favorito} onClick={() => atualizarLivro(l.id, { favorito: !l.favorito })} style={l.favorito ? { color: "var(--rose)", borderColor: "var(--rose)" } : undefined}>
+                <Heart size={14} fill={l.favorito ? "currentColor" : "none"} /> {l.favorito ? "Favorito" : "Favoritar"}
+              </button>
+              <button className="btn btn-sm" onClick={onEditar}><Pencil size={14} /> Editar</button>
+            </div>
+          </div>
+        </div>
+
+        {l.tags && l.tags.length > 0 && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>{l.tags.map(t => <span key={t} className="tag">#{t}</span>)}</div>}
+
+        <div className="eyebrow" style={{ marginBottom: 10 }}>Status</div>
+        <div className="seg" role="group" aria-label="Status da leitura" style={{ marginBottom: 24 }}>
+          {([["quero_ler", "Quero ler"], ["lendo", "Lendo"], ["lido", "Lido"]] as const).map(([s, nome]) => (
+            <button key={s} aria-pressed={l.status === s} onClick={() => status(s)}>{nome}</button>
+          ))}
+        </div>
+
+        {l.status === "lendo" && l.paginas ? <div style={{ marginBottom: 24 }}><ProgressoControle livro={l} /></div> : null}
+
+        {dias && (
+          <div className="note-box" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+            <Clock size={18} color="var(--accent)" />
+            <strong>Lido em {dias} {dias === 1 ? "dia" : "dias"}</strong>
+            <span className="muted" style={{ marginLeft: "auto", fontSize: 12 }}>{formatarData(l.dataInicio)} → {formatarData(l.dataFim)}</span>
+          </div>
+        )}
+
+        {l.status === "lido" && (
+          <div style={{ marginBottom: 24 }}>
+            <div className="eyebrow" style={{ marginBottom: 10 }}>Sua avaliação</div>
+            <div className="notas">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
+                <button key={n} className={n <= (l.nota ?? 0) ? "on" : ""} aria-label={`Nota ${n}`} aria-pressed={l.nota === n} onClick={() => atualizarLivro(l.id, { nota: l.nota === n ? undefined : n })}>{n}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {l.sinopse && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Sinopse</div><div className="note-box">{l.sinopse}</div></div>}
+        {l.resenha && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Resenha & teorias</div><div className="note-box resenha" style={{ whiteSpace: "pre-wrap" }}>{l.resenha}</div></div>}
+
+        {citacoes.length > 0 && (
+          <div style={{ marginBottom: 20 }}>
+            <div className="eyebrow" style={{ marginBottom: 8 }}>Frases marcadas ({citacoes.length})</div>
+            <div style={{ display: "grid", gap: 10 }}>
+              {citacoes.map(f => <div key={f.id} className="note-box display" style={{ fontStyle: "italic", fontSize: 16, lineHeight: 1.5 }}>{f.texto}</div>)}
+            </div>
+          </div>
+        )}
+
+        <button className="btn btn-danger btn-sm" style={{ marginTop: 12 }} onClick={remover}><Trash2 size={14} /> Remover da estante</button>
+      </aside>
+    </div>
+  );
+}
