@@ -460,3 +460,10 @@ textarea.input { resize: vertical; line-height: 28px; background-image: repeatin
 .convite-frase .q { font-family: var(--font-serif); font-style: italic; font-size: 19px; line-height: 34px; }
 .convite-frase mark { background: linear-gradient(transparent 15%, var(--w-sun) 15% 90%, transparent 90%); color: #2c2a3d; padding: 0 3px; }
 .dark .convite-frase mark { color: #2c2a3d; }
+
+/* ex-libris do gato (PNG/WebP com fundo transparente); no escuro a tinta vira clara */
+img.exlibris { display: none; align-self: center; height: 62px; width: auto; margin: 0 12px 0 auto; padding: 0; border: 0; outline: 0; border-radius: 0; transform: rotate(-3deg); transition: transform .3s var(--ease); }
+img.exlibris:hover { transform: rotate(2deg) scale(1.08); }
+@media (min-width: 1000px) { img.exlibris { display: block; } }
+.exlibris-rodape { pointer-events: none; display: block; margin: 0 auto 18px; width: 190px; height: auto; opacity: .9; }
+.dark img.exlibris, .dark .exlibris-rodape { filter: invert(1) brightness(1.1); }
