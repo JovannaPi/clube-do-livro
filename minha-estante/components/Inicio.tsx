@@ -80,7 +80,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr }: 
 
       <section className="section reveal" style={{ "--i": 3 } as React.CSSProperties}>
         <div className="stat-row">
-          <button className="card stat clip" onClick={() => onIr("stats")} style={{ textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 16, color: "inherit" }} aria-label="Ver estatísticas e meta">
+          <button className="card stat" onClick={() => onIr("stats")} style={{ textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 16, color: "inherit" }} aria-label="Ver estatísticas e meta">
             <svg width="84" height="84" viewBox="0 0 108 108" className="donut" aria-hidden>
               <circle className="bg" cx="54" cy="54" r={R} strokeWidth="9" />
               <circle className="hl" cx="54" cy="54" r={R} strokeWidth="14" strokeDasharray={C} strokeDashoffset={C * (1 - pctMeta / 100)} />
@@ -92,7 +92,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr }: 
             { n: lendo.length, l: "Lendo agora" },
             { n: fila.length, l: "Na fila de leitura" },
             { n: livros.filter(l => l.status === "lido").length, l: "Já lidos" },
-          ].map(s => <div key={s.l} className="card stat clip"><div className="n">{s.n}</div><div className="l">{s.l}</div></div>)}
+          ].map(s => <div key={s.l} className="card stat"><div className="n">{s.n}</div><div className="l">{s.l}</div></div>)}
         </div>
       </section>
 
