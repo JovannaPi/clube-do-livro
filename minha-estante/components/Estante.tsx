@@ -139,6 +139,8 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
               <button key={l.id} className="capa-item reveal" style={{ "--i": i } as React.CSSProperties} onClick={() => onAbrir(l.id)} aria-label={l.titulo}>
                 <Capa livro={l}>
                   {l.favorito && <span className="capa-badge" aria-label="Favorito"><Heart size={13} fill="currentColor" /></span>}
+                  {l.status === "lido" && <span className="carimbo" aria-hidden>LIDO{l.dataFim ? <small>{new Date(l.dataFim + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</small> : null}</span>}
+                  {l.status === "lendo" && <span className="marcador" aria-hidden />}
                   {l.status === "lendo" && l.paginas ? <span className="mini-progress"><i style={{ width: `${Math.min(100, ((l.paginasLidas ?? 0) / l.paginas) * 100)}%` }} /></span> : null}
                 </Capa>
                 <span className="capa-meta" style={{ display: "block" }}>

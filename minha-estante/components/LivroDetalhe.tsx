@@ -37,10 +37,10 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
         </div>
 
         <div className="sheet-hero">
-          <div className="tilt" {...tilt} style={{ width: 128, flex: "none" }}><Capa livro={l} /></div>
+          <div className="tilt" {...tilt} style={{ width: 128, flex: "none", position: "relative" }}><Capa livro={l} />{l.status === "lido" && <span className="carimbo-grande" aria-hidden>LIDO{l.nota ? <small>{l.nota}/10</small> : null}</span>}</div>
           <div style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
             <div className="eyebrow" style={{ color: cor }}>{l.genero ?? "Sem gênero"}</div>
-            <h2 className="display" style={{ fontSize: 28, lineHeight: 1.08, margin: "8px 0" }}>{l.titulo}</h2>
+            <h2 className="display" style={{ fontSize: 40, lineHeight: .95, margin: "8px 0" }}>{l.titulo}</h2>
             {l.serie && <div style={{ color: "var(--accent)", fontWeight: 700, fontSize: 13 }}>{l.serie}{l.volume ? ` · vol. ${l.volume}` : ""}</div>}
             <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{l.autor}</div>
             {l.paginas ? <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{l.paginas} {unidade(l)}</div> : null}

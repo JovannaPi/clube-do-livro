@@ -20,11 +20,17 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
   const pct = alvo ? Math.min(100, Math.round((feitos / alvo) * 100)) : 0;
   const seq = useMemo(() => sequencias(diasDeLeituraRegistrados(livros)), [livros]);
   const ajustar = (n: number) => salvarMeta({ ...meta, metaMensal: Math.max(1, (alvo ?? 0) + n) });
+  const dias = useMemo(() => new Set(diasDeLeituraRegistrados(livros)), [livros]);
+  const ultimos = useMemo(() => Array.from({ length: 14 }, (_, k) => {
+    const dt = new Date(); dt.setDate(dt.getDate() - (13 - k));
+    const iso = isoLocal(dt);
+    return { iso, on: dias.has(iso), hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
+  }), [dias]);
   const nomeMes = new Date().toLocaleDateString("pt-BR", { month: "long" });
 
   return (
     <div className="desafios">
-      <section className="card stat" aria-label="Desafio do mês">
+      <section className="postit stat" aria-label="Desafio do mês">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Target size={16} color="var(--accent)" /><span className="eyebrow">Desafio de {nomeMes}</span></div>
         {alvo ? (
           <>
@@ -42,12 +48,17 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
         </div>
       </section>
 
-      <section className="card stat" aria-label="Sequência de leitura">
+      <section className="postit stat" aria-label="Sequência de leitura">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Flame size={16} color={seq.atual ? "var(--brass)" : "var(--ink-soft)"} /><span className="eyebrow">Sequência</span></div>
         <div className="n" style={{ marginTop: 12 }}>{seq.atual}<span className="muted" style={{ fontSize: 20 }}> {seq.atual === 1 ? "dia" : "dias"}</span></div>
         <div className="l" style={{ marginTop: 10 }}>
           {seq.melhor === 0 ? "Atualize o progresso de um livro para começar a contar."
             : seq.leuHoje ? `Você já leu hoje. Melhor sequência: ${seq.melhor}.` : seq.atual ? `Leia hoje para manter. Melhor sequência: ${seq.melhor}.` : `Melhor sequência: ${seq.melhor} ${seq.melhor === 1 ? "dia" : "dias"}.`}
+        </div>
+        <div className="habitos" aria-hidden>
+          {ultimos.map(d => (
+            <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} />{d.letra}</span>
+          ))}
         </div>
       </section>
     </div>
@@ -90,7 +101,7 @@ export function Lembretes({ livros, meta, onAbrir }: { livros: Livro[]; meta: Me
   return (
     <section aria-label="Lembretes" className="lembretes">
       {itens.map(i => (
-        <div key={i.chave} className="lembrete" role="status">
+        <div key={i.chave} className="postit lembrete" role="status">
           <BellRing size={16} color="var(--brass)" style={{ flex: "none" }} />
           <span style={{ flex: 1, fontSize: 14 }}>{i.texto}</span>
           {i.acao && <button className="btn btn-sm" onClick={i.acao}>{i.rotulo}</button>}

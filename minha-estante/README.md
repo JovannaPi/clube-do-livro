@@ -40,3 +40,8 @@ components/     Inicio, Estante, Frases, Estatisticas, LivroDetalhe, LivroForm, 
 lib/            types, store (todas as escritas no Firestore), utils, hooks, theme
 tests/          Firestore falso e teste e2e
 ```
+
+
+## Identidade visual: diário aconchegante
+
+Papel pontilhado, fitas washi, post-its, carimbos de "LIDO" e capas de tecido geradas (padrão e cor por gênero/título, com etiqueta escrita à mão). Fontes: Caveat (manuscrito), Nunito e Lora. O modo escuro é o "caderno à luz de abajur". Animações respeitam `prefers-reduced-motion`.
