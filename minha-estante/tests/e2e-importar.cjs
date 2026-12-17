@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+const BASE = process.env.BASE_URL || 'http://localhost:3111';
+let f = 0; const ok = (n, c, d = '') => { console.log((c ? 'PASS' : 'FAIL') + ' · ' + n + ' · ' + d); if (!c) f++; };
+(async () => {
+  const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  const erros = []; page.on('pageerror', e => erros.push(e.message)); page.on('dialog', d => d.accept());
+  await page.goto(BASE); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(800);
+  await page.getByRole('button', { name: /Importar minha estante antiga/ }).click(); await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: 'Estante' }).first().click(); await page.waitForTimeout(600);
+  const n = await page.locator('.spine').count(); ok('Livros importados', n > 60, String(n));
+  ok('Botão some após importar', await page.getByRole('button', { name: /Importar minha estante antiga/ }).count() === 0);
+  await page.getByRole('button', { name: 'Coleções' }).first().click(); await page.waitForTimeout(600);
+  ok('6 coleções criadas', await page.locator('.colecao-card').count() === 6, String(await page.locator('.colecao-card').count()));
+  await page.getByRole('button', { name: /Abrir coleção Arsène Lupin/ }).click(); await page.waitForTimeout(500);
+  ok('Lupin tem 7 livros', (await page.getByText(/7 livros/).count()) > 0);
+  await page.reload(); await page.waitForTimeout(800);
+  ok('Persistiu e não duplica', await page.getByRole('button', { name: /Importar minha estante antiga/ }).count() === 0);
+  ok('Sem erros', erros.length === 0, erros.join('|'));
+  console.log(f + ' falhas'); await b.close();
+})();
