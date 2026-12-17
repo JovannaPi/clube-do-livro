@@ -58,7 +58,6 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
               <p className="muted" style={{ maxWidth: 420, fontSize: 15 }}>
                 {livros.length ? "Nenhum livro em andamento. Escolha um da fila e comece." : "Toda biblioteca começa com uma primeira lombada. Que história vai inaugurar a sua?"}
               </p>
-              <button className="btn btn-primary" style={{ marginTop: 14 }} onClick={onNovo}><Plus size={16} /> Guardar um livro</button>
             </div>
           )}
         </div>

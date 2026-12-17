@@ -87,6 +87,8 @@ const aba = (p, n) => p.getByRole('button', { name: n }).first().click().then(()
   await p.keyboard.press('Escape');
   // ── meta de tempo
   await aba(p, 'Início');
+  ok('Controles de meta escondidos até tocar nos pontinhos', await p.getByRole('button', { name: 'Criar meta de tempo' }).count() === 0);
+  await p.getByRole('button', { name: 'Editar meta de tempo' }).click();
   await p.getByRole('button', { name: 'Criar meta de tempo' }).click(); await p.waitForTimeout(500);
   d = await bd(p); ok('Meta de tempo criada (20 min)', d.estante_config.meta.metaMinutos === 20, String(d.estante_config.meta.metaMinutos));
   await p.getByRole('button', { name: 'Aumentar meta de tempo' }).click(); await p.waitForTimeout(400);
