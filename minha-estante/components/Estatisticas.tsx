@@ -7,6 +7,7 @@ import { corDoLivro } from "@/lib/theme";
 import { anoConclusao, diasDeLeitura, isoLocal, MESES } from "@/lib/utils";
 import { useContagem } from "@/lib/hooks";
 import { salvarMeta } from "@/lib/store";
+import { Divisor } from "./Ilustracoes";
 
 export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: Meta }) {
   const anos = useMemo(() => {
@@ -61,7 +62,7 @@ export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: 
   return (
     <div>
       <div className="section-head" style={{ alignItems: "flex-end", marginBottom: 22 }}>
-        <div><div className="eyebrow">Seu ano em livros</div><h1 className="h1" style={{ marginTop: 8 }}>Estatísticas</h1></div>
+        <div><div className="eyebrow">Seu ano em livros</div><h1 className="h1" style={{ marginTop: 8 }}>Estatísticas</h1><Divisor /></div>
         <select className="input" aria-label="Ano" style={{ width: "auto", borderRadius: 999 }} value={ano} onChange={e => setAno(Number(e.target.value))}>
           {anos.map(a => <option key={a} value={a}>{a}</option>)}
         </select>

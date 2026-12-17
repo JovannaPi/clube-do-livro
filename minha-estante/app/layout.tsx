@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Minha Estante",
   description: "Meu diário de leituras",
 };
-export const viewport: Viewport = { themeColor: "#f3e9d6" };
+export const viewport: Viewport = { themeColor: "#f6f0e2" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

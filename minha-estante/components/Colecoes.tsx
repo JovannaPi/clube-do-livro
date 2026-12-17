@@ -6,7 +6,9 @@ import type { Colecao, Livro } from "@/lib/types";
 import { alternarColecao, atualizarColecao, criarColecao, excluirColecao } from "@/lib/store";
 import { normalizar } from "@/lib/utils";
 import { useEscape } from "@/lib/hooks";
+
 import Capa from "./Capa";
+import { Divisor, Gato } from "./Ilustracoes";
 
 type Props = { colecoes: Colecao[]; livros: Livro[]; onAbrir: (id: string) => void };
 
@@ -34,7 +36,7 @@ export default function Colecoes({ colecoes, livros, onAbrir }: Props) {
         <div className="section-head" style={{ alignItems: "flex-end", marginBottom: 8 }}>
           <div style={{ minWidth: 0 }}>
             <div className="eyebrow">Coleção</div>
-            <h1 className="h1" style={{ marginTop: 8 }}>{aberta.nome}</h1>
+            <h1 className="h1" style={{ marginTop: 8 }}>{aberta.nome}</h1><Divisor />
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
             <button className="btn btn-primary" onClick={() => setPicker(true)}><Plus size={16} /> Adicionar livros</button>
@@ -74,7 +76,7 @@ export default function Colecoes({ colecoes, livros, onAbrir }: Props) {
   return (
     <div>
       <div className="section-head" style={{ alignItems: "flex-end", marginBottom: 28 }}>
-        <div><div className="eyebrow">Organize do seu jeito</div><h1 className="h1" style={{ marginTop: 8 }}>Coleções</h1></div>
+        <div><div className="eyebrow">Organize do seu jeito</div><h1 className="h1" style={{ marginTop: 8 }}>Coleções</h1><Divisor /></div>
         <button className="btn btn-primary" onClick={() => setForm("nova")}><Plus size={16} /> Nova coleção</button>
       </div>
 
@@ -90,34 +92,49 @@ export default function Colecoes({ colecoes, livros, onAbrir }: Props) {
             ))}
           </div>
           <div style={{ textAlign: "center", marginTop: 36 }}>
+            <Gato largura={170} estilo={{ marginBottom: 6 }} />
             <div className="display" style={{ fontSize: 28 }}>Nenhuma coleção ainda</div>
             <p className="muted" style={{ margin: "8px auto 18px", maxWidth: 420 }}>Crie listas como “Harry Potter”, “Para presentear” ou “Releituras” e agrupe seus livros nelas.</p>
             <button className="btn btn-primary" onClick={() => { setNomeSugerido(""); setForm("nova"); }}><Plus size={16} /> Criar a primeira</button>
           </div>
         </div>
       ) : (
-        <div className="colecoes-grid">
-          {colecoes.map((c, i) => {
-            const itens = doGrupo(c.id);
-            const lidos = itens.filter(l => l.status === "lido").length;
-            const pct = itens.length ? Math.round((lidos / itens.length) * 100) : 0;
-            return (
-              <button key={c.id} className="card colecao-card reveal" style={{ "--i": i } as React.CSSProperties} onClick={() => setAbertaId(c.id)} aria-label={`Abrir coleção ${c.nome}`}>
-                <span className="leque" aria-hidden>
-                  {itens.slice(0, 3).map((l, k, arr) => (
-                    <span key={l.id} className="leque-item" style={{ "--k": k - (arr.length - 1) / 2 } as React.CSSProperties}><Capa livro={l} /></span>
-                  ))}
-                  {itens.length === 0 && <span className="leque-vazio"><Layers size={28} /></span>}
-                </span>
-                <span style={{ display: "block", minWidth: 0 }}>
-                  <span className="display" style={{ display: "block", fontSize: 20, lineHeight: 1.15 }}>{c.nome}</span>
-                  <span className="muted" style={{ display: "block", fontSize: 12, margin: "4px 0 10px" }}>{itens.length} {itens.length === 1 ? "livro" : "livros"} · {lidos} {lidos === 1 ? "lido" : "lidos"}</span>
-                  <span className="progress-line" style={{ display: "block" }}><i style={{ display: "block", width: `${pct}%` }} /></span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <>
+          <div className="colecoes-grid">
+            {colecoes.map((c, i) => {
+              const itens = doGrupo(c.id);
+              const lidos = itens.filter(l => l.status === "lido").length;
+              const mostrar = itens.slice(0, 4);
+              const cor = ["sun", "rose", "mint", "sky", "lav"][i % 5];
+              return (
+                <button key={c.id} className="colecao-card ficha reveal" data-w={cor} style={{ "--i": i } as React.CSSProperties} onClick={() => setAbertaId(c.id)} aria-label={`Abrir coleção ${c.nome}`}>
+                  <span className="ficha-no" aria-hidden>Nº {String(i + 1).padStart(2, "0")}</span>
+                  <span className="ficha-estante" aria-hidden>
+                    {mostrar.map((l, k) => <span key={l.id} className="ficha-livro" style={{ "--k": k - (mostrar.length - 1) / 2 } as React.CSSProperties}><Capa livro={l} /></span>)}
+                    {itens.length === 0 && [0, 1, 2].map(k => <span key={k} className="ficha-fantasma" style={{ height: 96 + k * 10 }} />)}
+                    {itens.length > mostrar.length && <span className="ficha-mais">+{itens.length - mostrar.length}</span>}
+                  </span>
+                  <span className="ficha-base">
+                    <span className="ficha-titulo">{c.nome}</span>
+                    <span className="ficha-linha">
+                      <span className="ficha-qtd">{itens.length} {itens.length === 1 ? "volume" : "volumes"}</span>
+                      {itens.length > 0 && <span className="ficha-lidos">{lidos} {lidos === 1 ? "lido" : "lidos"}</span>}
+                    </span>
+                    {itens.length > 0 && (
+                      <span className="tiques" role="img" aria-label={`${lidos} de ${itens.length} lidos`}>
+                        {itens.slice(0, 30).map(l => <i key={l.id} data-s={l.status} />)}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="fim-acervo">
+            <Gato largura={210} />
+            <p>Todo bom acervo ganha uma gaveta nova.</p>
+          </div>
+        </>
       )}
 
       {form === "nova" && <ColecaoForm inicialNome={nomeSugerido} nomesUsados={colecoes.map(c => c.nome)} onFechar={() => setForm(null)} onSalvar={async d => { await criarColecao(d); setForm(null); }} />}

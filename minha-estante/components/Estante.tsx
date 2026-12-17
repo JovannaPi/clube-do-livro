@@ -7,6 +7,7 @@ import { corDoLivro, hash } from "@/lib/theme";
 import { normalizar } from "@/lib/utils";
 import { useCabem } from "@/lib/hooks";
 import Capa from "./Capa";
+import { Divisor, Gato } from "./Ilustracoes";
 
 type Filtro = "todos" | "favoritos" | Status;
 type Ordem = "titulo" | "recentes" | "nota";
@@ -73,7 +74,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
       <div className="section-head" style={{ alignItems: "flex-end", marginBottom: 22 }}>
         <div>
           <div className="eyebrow">Biblioteca</div>
-          <h1 className="h1" style={{ marginTop: 8 }}>Minha estante</h1>
+          <h1 className="h1" style={{ marginTop: 8 }}>Minha estante</h1><Divisor />
         </div>
         <button className="btn btn-primary" onClick={onNovo}><Plus size={16} /> Novo título</button>
       </div>
@@ -181,7 +182,7 @@ function EstanteVazia({ onNovo }: { onNovo: () => void }) {
     <div className="estante-vazia">
       <div className="shelf-row fantasma" aria-hidden>
         {[[44, 190], [52, 176], [38, 204]].map(([w, h], i) => <span key={i} className="spine-fantasma" style={{ width: w, height: h, transform: `rotate(${[-2, 0, 1.5][i]}deg)` }} />)}
-        <span className="apoio" />
+        <Gato largura={190} estilo={{ marginBottom: -4, flex: "none" }} />
         <svg className="vasinho" width="64" height="110" viewBox="0 0 64 110" fill="none">
           <path d="M32 70 C30 50 18 44 10 30 M32 70 C34 46 46 40 54 22 M32 70 C32 52 32 36 32 14" stroke="var(--ok)" strokeWidth="3" strokeLinecap="round" />
           <ellipse cx="12" cy="30" rx="9" ry="5" transform="rotate(-40 12 30)" fill="var(--w-mint)" stroke="var(--ink)" strokeWidth="2" />

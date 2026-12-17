@@ -73,7 +73,9 @@ export default function MinhaEstante() {
       <header className="topbar">
         <div className="container topbar-inner">
           <div className="brand">
-            <div className="brand-mark" aria-hidden>J</div>
+            <div className="brand-mark" aria-hidden>
+              <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 12 L5 2 L11 7 Q13 6.5 15 7 L21 2 L22 12 Q23 20 13 22 Q3 20 4 12Z" fill="#26232f" /><path d="M8.5 13.5 Q10 15 11.5 13.5 M14.5 13.5 Q16 15 17.5 13.5" stroke="#f6f0e2" strokeWidth="1.3" fill="none" strokeLinecap="round" /></svg>
+            </div>
             <div>
               <div className="brand-name">Minha Estante</div>
               <div className="brand-sub">{livros ? `${lista.length} ${lista.length === 1 ? "título" : "títulos"} · ${lista.filter(l => l.status === "lido").length} lidos` : "carregando…"}</div>
@@ -109,7 +111,7 @@ export default function MinhaEstante() {
         )}
         {livros && (
           <footer className="rodape-demo">
-            <img className="exlibris-rodape" src="/ex-libris.webp" alt="" width={190} height={190} loading="lazy" />
+            {tab === "inicio" && <img className="exlibris-rodape" src="/ex-libris.webp" alt="" width={190} height={190} loading="lazy" />}
             {pendentes(ESTANTE_ANTIGA, lista).length > 0 && (
               <p style={{ margin: "0 0 14px" }}><button className="btn btn-sm" disabled={importando} onClick={async () => {
                 const falta = pendentes(ESTANTE_ANTIGA, lista).length;

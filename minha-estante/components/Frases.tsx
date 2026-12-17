@@ -6,6 +6,7 @@ import type { Frase, Livro } from "@/lib/types";
 import { criarFrase, excluirFrase } from "@/lib/store";
 import { useEscape } from "@/lib/hooks";
 
+import { Divisor } from "./Ilustracoes";
 export default function Frases({ frases, livros }: { frases: Frase[]; livros: Livro[] }) {
   const [aberto, setAberto] = useState(false);
   const [form, setForm] = useState<Partial<Frase>>({});
@@ -37,7 +38,7 @@ export default function Frases({ frases, livros }: { frases: Frase[]; livros: Li
   return (
     <div>
       <div className="section-head" style={{ alignItems: "flex-end", marginBottom: 22 }}>
-        <div><div className="eyebrow">Caderno de citações</div><h1 className="h1" style={{ marginTop: 8 }}>Frases</h1></div>
+        <div><div className="eyebrow">Caderno de citações</div><h1 className="h1" style={{ marginTop: 8 }}>Frases</h1><Divisor /></div>
         <button className="btn btn-primary" onClick={() => setAberto(true)}><Plus size={16} /> Nova marcação</button>
       </div>
 
