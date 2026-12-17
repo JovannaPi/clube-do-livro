@@ -23,7 +23,7 @@ const EXEMPLOS: Partial<Livro>[] = [
   { titulo: "Torto Arado", autor: "Itamar Vieira Junior", genero: "Romance", status: "quero_ler", paginas: 264 },
 ];
 
-export async function popularExemplos() {
+async function popularExemplos() {
   for (const l of EXEMPLOS) {
     const dados = JSON.parse(JSON.stringify({ ...l, exemplo: true, criadoEm: new Date().toISOString() }));
     await addDoc(collection(db, "estante_livros"), dados);

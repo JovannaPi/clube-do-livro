@@ -21,17 +21,7 @@ let falhas = 0; const ok = (n, c, d = '') => { console.log((c ? 'PASS' : 'FAIL')
   await page.locator('.convite-frase').click();
   ok('Convite abre o formulário de frase', await page.locator('.dialog, .sheet').first().isVisible());
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Estante' }).first().click();
-  await page.getByRole('button', { name: 'Popular com livros de exemplo' }).click(); await page.waitForTimeout(1200);
-  ok('Exemplos populados (9 lombadas)', await page.locator('.spine').count() === 9, String(await page.locator('.spine').count()));
-  await page.screenshot({ path: OUT + 'v4-exemplos.png' });
-  await page.getByRole('button', { name: 'Capas' }).click(); await page.waitForTimeout(500);
-  await page.screenshot({ path: OUT + 'v5-capas-fita.png' });
-  await page.getByRole('button', { name: 'Início' }).first().click(); await page.waitForTimeout(900);
-  await page.screenshot({ path: OUT + 'v6-inicio-exemplos.png', fullPage: true });
-  await page.getByRole('button', { name: 'Remover livros de exemplo' }).click(); await page.waitForTimeout(1000);
-  await page.getByRole('button', { name: 'Estante' }).first().click(); await page.waitForTimeout(500);
-  ok('Exemplos removidos', await page.locator('.spine').count() === 0);
+  ok('Botão de exemplos não existe mais', await page.getByText('Popular com livros de exemplo').count() === 0);
   ok('Sem erros de console', erros.length === 0, erros.join('|'));
   console.log(falhas + ' falhas'); await b.close();
 })();
