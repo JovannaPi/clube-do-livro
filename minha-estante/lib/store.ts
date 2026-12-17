@@ -83,3 +83,15 @@ export async function alternarColecao(l: Livro, colecaoId: string) {
   const novo = atual.includes(colecaoId) ? atual.filter(c => c !== colecaoId) : [...atual, colecaoId];
   await atualizarLivro(l.id, { colecoes: novo.length ? novo : undefined });
 }
+
+/** Soma minutos de leitura cronometrada ao registro de hoje. */
+export async function registrarMinutos(l: Livro, minutos: number) {
+  const m = Math.round(minutos);
+  if (m <= 0) return;
+  const dia = hoje();
+  const regs = [...(l.registros ?? [])];
+  const i = regs.findIndex(r => r.data === dia);
+  if (i >= 0) regs[i] = { ...regs[i], minutos: (regs[i].minutos ?? 0) + m };
+  else regs.push({ data: dia, paginas: 0, minutos: m });
+  await atualizarLivro(l.id, { registros: regs });
+}

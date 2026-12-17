@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey:            "AIzaSyDy-p1HMVOOPIW9ttWMP6VwnyQNN8Ck7Ps",
@@ -11,5 +11,10 @@ const firebaseConfig = {
 };
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+/** Cache local (IndexedDB): o app abre e aceita anotações sem internet e sincroniza depois. */
+function abrirBanco() {
+  try { return initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+  catch { return getFirestore(app); } // já inicializado (recarga em desenvolvimento) ou navegador sem IndexedDB
+}
+export const db = abrirBanco();
 export default app;

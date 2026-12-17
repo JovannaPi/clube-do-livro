@@ -16,6 +16,8 @@ import Estatisticas from "@/components/Estatisticas";
 import LivroDetalhe from "@/components/LivroDetalhe";
 import LivroForm from "@/components/LivroForm";
 import Celebracao from "@/components/Celebracao";
+import ModoLeitura from "@/components/ModoLeitura";
+import PWA from "@/components/PWA";
 
 const TABS = [
   { id: "inicio", label: "Início", icon: Home },
@@ -30,6 +32,7 @@ export default function MinhaEstante() {
   const [tab, setTab] = useState<TabId>("inicio");
   const [isDark, setIsDark] = useState(false);
   const [importando, setImportando] = useState(false);
+  const [lendoId, setLendoId] = useState<string | null>(null);
   const [livros, setLivros] = useState<Livro[] | null>(null);
   const [frases, setFrases] = useState<Frase[]>([]);
   const [colecoes, setColecoes] = useState<Colecao[]>([]);
@@ -102,7 +105,7 @@ export default function MinhaEstante() {
           </div>
         ) : (
           <div key={tab} className="view-enter">
-            {tab === "inicio" && <Inicio livros={lista} frases={frases} meta={meta} onAbrir={setAbertoId} onNovo={() => setForm("novo")} onIr={irPara} />}
+            {tab === "inicio" && <Inicio livros={lista} frases={frases} meta={meta} onAbrir={setAbertoId} onNovo={() => setForm("novo")} onIr={irPara} onLer={setLendoId} />}
             {tab === "estante" && <Estante livros={lista} colecoes={colecoes} onAbrir={setAbertoId} onNovo={() => setForm("novo")} />}
             {tab === "colecoes" && <Colecoes colecoes={colecoes} livros={lista} onAbrir={setAbertoId} />}
             {tab === "frases" && <Frases frases={frases} livros={lista} />}
@@ -111,6 +114,7 @@ export default function MinhaEstante() {
         )}
         {livros && (
           <footer className="rodape-demo">
+            <div style={{ margin: "0 0 14px" }}><PWA /></div>
             {tab === "inicio" && <img className="exlibris-rodape" src="/ex-libris.webp" alt="" width={190} height={190} loading="lazy" />}
             {pendentes(ESTANTE_ANTIGA, lista).length > 0 && (
               <p style={{ margin: "0 0 14px" }}><button className="btn btn-sm" disabled={importando} onClick={async () => {
@@ -130,7 +134,8 @@ export default function MinhaEstante() {
         ))}
       </nav>
 
-      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={frases} colecoes={colecoes} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} />}
+      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={frases} colecoes={colecoes} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} onLer={id => { setAbertoId(null); setLendoId(id); }} />}
+      {lendoId && lista.find(l => l.id === lendoId) && <ModoLeitura livro={lista.find(l => l.id === lendoId)!} onFechar={() => setLendoId(null)} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} />}
       {form && (form === "novo" || aberto) && (
         <LivroForm inicial={form === "editar" ? aberto ?? undefined : undefined} generosExtras={Array.from(new Set(lista.map(l => l.genero).filter(Boolean) as string[]))} onSalvar={salvarForm} onFechar={() => setForm(null)} />
       )}

@@ -10,9 +10,9 @@ import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
 import { Desafios, Lembretes } from "./Desafios";
 
-type Props = { livros: Livro[]; frases: Frase[]; meta: Meta; onAbrir: (id: string) => void; onNovo: () => void; onIr: (aba: "estante" | "frases" | "stats") => void };
+type Props = { livros: Livro[]; frases: Frase[]; meta: Meta; onAbrir: (id: string) => void; onNovo: () => void; onIr: (aba: "estante" | "frases" | "stats") => void; onLer: (id: string) => void };
 
-export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr }: Props) {
+export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, onLer }: Props) {
   const lendo = useMemo(() => livros.filter(l => l.status === "lendo"), [livros]);
   const fila = useMemo(() => livros.filter(l => l.status === "quero_ler"), [livros]);
   const recentes = useMemo(() => livros.filter(l => l.status === "lido").sort((a, b) => (b.dataFim ?? "").localeCompare(a.dataFim ?? "")).slice(0, 8), [livros]);
@@ -48,7 +48,8 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr }: 
                 return p ? <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>No seu ritmo dos últimos 14 dias, termina em ~{p.dias} {p.dias === 1 ? "dia" : "dias"} ({p.data.toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}).</p> : null;
               })()}
               <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-                <button className="btn btn-primary" onClick={() => onAbrir(atual.id)}><BookOpen size={16} /> Abrir diário</button>
+                <button className="btn btn-primary" onClick={() => onLer(atual.id)}><BookOpen size={16} /> Ler agora</button>
+                <button className="btn" onClick={() => onAbrir(atual.id)}>Abrir diário</button>
                 <button className="btn" onClick={onNovo}><Plus size={16} /> Novo título</button>
               </div>
             </div>

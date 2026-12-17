@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Pencil, Heart, Trash2, X } from "lucide-react";
+import { BookOpen, Clock, Pencil, Heart, Trash2, X } from "lucide-react";
 import type { Colecao, Frase, Livro, Status } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { diasDeLeitura, formatarData, unidade } from "@/lib/utils";
@@ -9,9 +9,9 @@ import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/li
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
 
-type Props = { livro: Livro; frases: Frase[]; colecoes: Colecao[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void };
+type Props = { livro: Livro; frases: Frase[]; colecoes: Colecao[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void; onLer?: (id: string) => void };
 
-export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onEditar, onConcluido }: Props) {
+export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onEditar, onConcluido, onLer }: Props) {
   useEscape(true, onFechar);
   const tilt = useTilt(9);
   const dias = l.status === "lido" ? diasDeLeitura(l.dataInicio, l.dataFim) : null;
@@ -45,6 +45,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
             <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{l.autor}</div>
             {l.paginas ? <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{l.paginas} {unidade(l)}</div> : null}
             <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 14 }}>
+              {l.status === "lendo" && onLer && <button className="btn btn-sm btn-primary" onClick={() => onLer(l.id)}><BookOpen size={14} /> Ler agora</button>}
               <button className="btn btn-sm" aria-pressed={!!l.favorito} onClick={() => atualizarLivro(l.id, { favorito: !l.favorito })} style={l.favorito ? { color: "var(--rose)", borderColor: "var(--rose)" } : undefined}>
                 <Heart size={14} fill={l.favorito ? "currentColor" : "none"} /> {l.favorito ? "Favorito" : "Favoritar"}
               </button>

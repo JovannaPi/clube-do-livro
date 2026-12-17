@@ -572,3 +572,24 @@ body::after { opacity: .22; }
 
 .estante-vazia .shelf-plank, .shelf-plank { height: 14px; }
 .sheet::before { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* ═════════ Modo leitura ═════════ */
+.leitura { position: fixed; inset: 0; z-index: 80; overflow-y: auto; background-color: var(--bg); animation: fade .25s ease both; padding: max(14px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+.leitura-topo { display: flex; align-items: center; justify-content: space-between; max-width: 460px; margin: 0 auto 6px; }
+.leitura-corpo { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.leitura-capa { width: 120px; transform: rotate(-2deg); }
+.leitura-titulo { font-size: clamp(34px, 9vw, 46px); line-height: .95; }
+.leitura-pagina { width: 100%; display: grid; gap: 12px; padding: 18px 16px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; }
+.leitura-passos { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.leitura-passos .icon-btn { width: 52px; height: 52px; flex: none; }
+.leitura-num { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.leitura-num .input { width: 120px; text-align: center; font-family: var(--font-hand); font-weight: 700; font-size: 40px; line-height: 1; padding: 6px 8px; }
+.leitura-atalhos { display: flex; gap: 8px; justify-content: center; }
+.leitura-atalhos .chip { font-size: 15px; padding: 8px 16px; }
+.leitura-meta { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+.leitura-crono { display: grid; gap: 12px; width: 100%; }
+.leitura-tempo { font-family: var(--font-hand); font-weight: 700; font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
+.leitura-aviso { margin: 0; padding: 10px 14px; border-radius: 6px; background: var(--n-mint); font-size: 14px; font-weight: 700; color: var(--ink); }
+.dark .leitura-aviso { color: #f4ead8; }
+.leitura-extras { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; margin-top: 6px; }
+.leitura-frase { width: 100%; text-align: left; }
