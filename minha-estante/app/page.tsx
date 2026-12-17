@@ -7,6 +7,7 @@ import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore"
 import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
 import { popularExemplos, removerExemplos } from "@/lib/exemplos";
+import { ESTANTE_ANTIGA, importar, pendentes } from "@/lib/importacao";
 import Inicio from "@/components/Inicio";
 import Estante from "@/components/Estante";
 import Frases from "@/components/Frases";
@@ -28,6 +29,7 @@ type TabId = (typeof TABS)[number]["id"];
 export default function MinhaEstante() {
   const [tab, setTab] = useState<TabId>("inicio");
   const [isDark, setIsDark] = useState(false);
+  const [importando, setImportando] = useState(false);
   const [livros, setLivros] = useState<Livro[] | null>(null);
   const [frases, setFrases] = useState<Frase[]>([]);
   const [colecoes, setColecoes] = useState<Colecao[]>([]);
@@ -107,6 +109,13 @@ export default function MinhaEstante() {
         )}
         {livros && (
           <footer className="rodape-demo">
+            {pendentes(ESTANTE_ANTIGA, lista).length > 0 && (
+              <p style={{ margin: "0 0 14px" }}><button className="btn btn-sm" disabled={importando} onClick={async () => {
+                const falta = pendentes(ESTANTE_ANTIGA, lista).length;
+                if (!confirm(`Trazer ${falta} livros da sua estante antiga? Entram como "Quero ler", agrupados em coleções (Arsène Lupin, Harry Potter, Sherlock Holmes, Agatha Christie, Stephen King, Hitman). Nada do que já existe é alterado.`)) return;
+                setImportando(true); try { await importar(ESTANTE_ANTIGA, lista, colecoes); } finally { setImportando(false); }
+              }}>{importando ? "Importando…" : `Importar minha estante antiga (${pendentes(ESTANTE_ANTIGA, lista).length})`}</button></p>
+            )}
             {lista.some(l => l.exemplo)
               ? <button className="link-discreto" onClick={async () => { if (confirm("Remover apenas os livros de exemplo? Os seus livros continuam.")) await removerExemplos(lista); }}>Remover livros de exemplo</button>
               : <button className="link-discreto" onClick={async () => { if (confirm("Adicionar 9 livros de exemplo à sua estante? Eles ficam marcados e podem ser removidos depois.")) await popularExemplos(); }}>Popular com livros de exemplo</button>}
