@@ -20,6 +20,8 @@ export interface Livro {
   resenha?: string;
   favorito?: boolean;
   tags?: string[];
+  /** Ids das coleções (`estante_colecoes`) a que o livro pertence. */
+  colecoes?: string[];
   /** Histórico de leitura: páginas/capítulos lidos por dia. */
   registros?: Registro[];
   criadoEm?: string;
@@ -41,4 +43,13 @@ export interface Frase {
 export interface Meta {
   ano: number;
   meta: number;
+  /** Desafio recorrente: quantos livros concluir por mês. */
+  metaMensal?: number;
+}
+
+export interface Colecao {
+  id: string;
+  nome: string;
+  descricao?: string;
+  criadoEm: string;
 }

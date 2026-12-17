@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { Livro, Meta } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
-import { anoConclusao, diasDeLeitura, MESES } from "@/lib/utils";
+import { anoConclusao, diasDeLeitura, isoLocal, MESES } from "@/lib/utils";
 import { useContagem } from "@/lib/hooks";
 import { salvarMeta } from "@/lib/store";
 
@@ -43,7 +43,7 @@ export default function Estatisticas({ livros, meta }: { livros: Livro[]; meta: 
     const fim = new Date(); const dias: { data: string; n: number }[] = [];
     const inicio = new Date(fim); inicio.setDate(inicio.getDate() - 19 * 7 - inicio.getDay()); // 20 semanas, começando no domingo
     for (const dt = new Date(inicio); dt <= fim; dt.setDate(dt.getDate() + 1)) {
-      const k = dt.toISOString().split("T")[0];
+      const k = isoLocal(dt);
       dias.push({ data: k, n: por.get(k) ?? 0 });
     }
     const max = Math.max(1, ...dias.map(x => x.n));

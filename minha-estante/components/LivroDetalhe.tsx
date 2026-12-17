@@ -1,17 +1,17 @@
 "use client";
 
 import { Clock, Pencil, Heart, Trash2, X } from "lucide-react";
-import type { Frase, Livro, Status } from "@/lib/types";
+import type { Colecao, Frase, Livro, Status } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { diasDeLeitura, formatarData, unidade } from "@/lib/utils";
 import { useEscape, useTilt } from "@/lib/hooks";
-import { atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
+import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
 
-type Props = { livro: Livro; frases: Frase[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void };
+type Props = { livro: Livro; frases: Frase[]; colecoes: Colecao[]; onFechar: () => void; onEditar: () => void; onConcluido: (l: Livro) => void };
 
-export default function LivroDetalhe({ livro: l, frases, onFechar, onEditar, onConcluido }: Props) {
+export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onEditar, onConcluido }: Props) {
   useEscape(true, onFechar);
   const tilt = useTilt(9);
   const dias = l.status === "lido" ? diasDeLeitura(l.dataInicio, l.dataFim) : null;
@@ -85,6 +85,15 @@ export default function LivroDetalhe({ livro: l, frases, onFechar, onEditar, onC
 
         {l.sinopse && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Sinopse</div><div className="note-box">{l.sinopse}</div></div>}
         {l.resenha && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Resenha & teorias</div><div className="note-box resenha" style={{ whiteSpace: "pre-wrap" }}>{l.resenha}</div></div>}
+
+        {colecoes.length > 0 && (
+          <div style={{ marginBottom: 20 }}>
+            <div className="eyebrow" style={{ marginBottom: 8 }}>Coleções</div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {colecoes.map(c => <button key={c.id} className="chip" aria-pressed={!!l.colecoes?.includes(c.id)} onClick={() => alternarColecao(l, c.id)}>{c.nome}</button>)}
+            </div>
+          </div>
+        )}
 
         {citacoes.length > 0 && (
           <div style={{ marginBottom: 20 }}>

@@ -1,6 +1,13 @@
 import type { Livro } from "./types";
 
-export const hoje = () => new Date().toISOString().split("T")[0];
+/** Data local (não UTC) no formato AAAA-MM-DD. */
+export function isoLocal(d: Date = new Date()) {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${dia}`;
+}
+export const hoje = () => isoLocal();
+export const mesAtual = () => hoje().slice(0, 7);
 
 export function formatarData(iso?: string) {
   return iso ? iso.split("-").reverse().join("/") : "";
@@ -60,7 +67,7 @@ export function comRegistro(l: Livro, novoValor: number): Partial<Livro> {
 export function previsaoTermino(l: Livro): { dias: number; data: Date } | null {
   if (!l.paginas || l.paginasLidas == null || !l.registros?.length) return null;
   const corte = new Date(); corte.setDate(corte.getDate() - 13);
-  const desde = corte.toISOString().split("T")[0];
+  const desde = isoLocal(corte);
   const recentes = l.registros.filter(r => r.data >= desde);
   const total = recentes.reduce((s, r) => s + r.paginas, 0);
   if (!total) return null;
@@ -70,4 +77,55 @@ export function previsaoTermino(l: Livro): { dias: number; data: Date } | null {
   const dias = Math.ceil(falta / ritmo);
   const data = new Date(); data.setDate(data.getDate() + dias);
   return { dias, data };
+}
+
+/** Dias (AAAA-MM-DD) com alguma leitura registrada, em qualquer livro. */
+export function diasDeLeituraRegistrados(livros: Livro[]): Set<string> {
+  const s = new Set<string>();
+  livros.forEach(l => l.registros?.forEach(r => r.paginas > 0 && s.add(r.data)));
+  return s;
+}
+
+/** Sequência atual (conta até ontem se hoje ainda não leu) e a maior de todas. */
+export function sequencias(dias: Set<string>): { atual: number; melhor: number; leuHoje: boolean } {
+  const leuHoje = dias.has(hoje());
+  const d = new Date();
+  if (!leuHoje) d.setDate(d.getDate() - 1);
+  let atual = 0;
+  while (dias.has(isoLocal(d))) { atual++; d.setDate(d.getDate() - 1); }
+  const ord = [...dias].sort();
+  let melhor = 0, corrente = 0, ant: Date | null = null;
+  for (const k of ord) {
+    const [a, m, dd] = k.split("-").map(Number);
+    const dt = new Date(a, m - 1, dd);
+    corrente = ant && Math.round((dt.getTime() - ant.getTime()) / 86_400_000) === 1 ? corrente + 1 : 1;
+    melhor = Math.max(melhor, corrente);
+    ant = dt;
+  }
+  return { atual, melhor, leuHoje };
+}
+
+/** Última atividade do livro (registro, início ou cadastro), em AAAA-MM-DD. */
+export function ultimaAtividade(l: Livro): string | null {
+  const datas = [...(l.registros?.map(r => r.data) ?? []), l.dataInicio, l.criadoEm?.slice(0, 10)].filter(Boolean) as string[];
+  return datas.length ? datas.sort().at(-1)! : null;
+}
+
+export function diasDesde(iso: string) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const h = new Date(); const base = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  return Math.round((base.getTime() - new Date(a, m - 1, d).getTime()) / 86_400_000);
+}
+
+/** Livros "lendo" sem atividade há `limite` dias ou mais. */
+export function livrosParados(livros: Livro[], limite = 14): { livro: Livro; dias: number }[] {
+  return livros.filter(l => l.status === "lendo").flatMap(l => {
+    const u = ultimaAtividade(l);
+    const dias = u ? diasDesde(u) : 0;
+    return dias >= limite ? [{ livro: l, dias }] : [];
+  }).sort((a, b) => b.dias - a.dias);
+}
+
+export function concluidosNoMes(livros: Livro[], mes: string) {
+  return livros.filter(l => l.status === "lido" && (l.dataFim || l.criadoEm || "").slice(0, 7) === mes).length;
 }

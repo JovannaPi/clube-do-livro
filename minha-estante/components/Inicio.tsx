@@ -8,6 +8,7 @@ import { anoConclusao, saudacao, unidade, previsaoTermino } from "@/lib/utils";
 import { useContagem, useTilt } from "@/lib/hooks";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
+import { Desafios, Lembretes } from "./Desafios";
 
 type Props = { livros: Livro[]; frases: Frase[]; meta: Meta; onAbrir: (id: string) => void; onNovo: () => void; onIr: (aba: "estante" | "frases" | "stats") => void };
 
@@ -28,6 +29,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr }: 
 
   return (
     <div>
+      <Lembretes livros={livros} meta={meta} onAbrir={onAbrir} />
       <section className="hero">
         <div>
           <div className="eyebrow reveal">{saudacao()} · {new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div>
@@ -92,6 +94,8 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr }: 
           ].map(s => <div key={s.l} className="card stat"><div className="n">{s.n}</div><div className="l">{s.l}</div></div>)}
         </div>
       </section>
+
+      <Desafios livros={livros} meta={meta} />
 
       {lendo.length > 1 && (
         <section className="section">
