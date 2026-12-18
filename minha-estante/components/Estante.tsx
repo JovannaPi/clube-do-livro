@@ -146,6 +146,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
               <button key={l.id} className="capa-item reveal" style={{ "--i": i } as React.CSSProperties} onClick={() => onAbrir(l.id)} aria-label={l.titulo}>
                 <Capa livro={l}>
                   {l.favorito && <span className="capa-badge" aria-label="Favorito"><Heart size={13} fill="currentColor" /></span>}
+                  {l.status !== "lido" && l.favorito && <span className="carimbo carimbo-fav" aria-hidden>♥<small>FAVORITO</small></span>}
                   {l.status === "lido" && <span className="carimbo" aria-hidden>LIDO{l.dataFim ? <small>{new Date(l.dataFim + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</small> : null}</span>}
                   {l.status === "lendo" && <span className="marcador" aria-hidden>{l.paginas ? `${Math.min(100, Math.round(((l.paginasLidas ?? 0) / l.paginas) * 100))}%` : ""}</span>}
                   {l.status === "lendo" && l.paginas ? <span className="mini-progress"><i style={{ width: `${Math.min(100, ((l.paginasLidas ?? 0) / l.paginas) * 100)}%` }} /></span> : null}
@@ -235,7 +236,7 @@ function Prateleira({ livros, onAbrir }: { livros: Livro[]; onAbrir: (id: string
               return (
                 <span key={l.id} className="spine-wrap reveal" style={{ "--i": r * porLinha + i } as React.CSSProperties}>
                   <span className="spine-tip">{l.titulo}</span>
-                  <button className="spine" aria-label={l.titulo} onClick={() => onAbrir(l.id)}
+                  <button className={`spine sp-${["hand", "serif", "caps"][h % 3]}`} aria-label={l.titulo} onClick={() => onAbrir(l.id)}
                     style={{ width: largura, height: altura, background: `linear-gradient(90deg, ${cor}, color-mix(in srgb, ${cor} 70%, #000))` }}>
                     {l.favorito && <span className="spine-fav">💜</span>}
                     <span className="spine-title">{l.titulo}</span>
