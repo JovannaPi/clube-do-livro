@@ -3,13 +3,14 @@
 import { BookOpen, Check, Clock, Pencil, Share2, Heart, Trash2, X } from "lucide-react";
 import type { Colecao, Frase, Livro, Status } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
-import { diasDeLeitura, formatarData, unidade } from "@/lib/utils";
+import { diasDeLeitura, fmtNota, formatarData, unidade } from "@/lib/utils";
 import { useEscape, useTilt } from "@/lib/hooks";
 import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
 import { Carimbo } from "./Carimbo";
 import SelosEspeciais from "./SelosDoLivro";
+import { ClimaRitmo, ParouNaPagina, Releituras } from "./DetalhesDaLeitura";
 import { LinhaDoTempo, Selos } from "./DiarioLivro";
 import ImagemDialog from "./ImagemDialog";
 import { cartaoDoLivro } from "@/lib/imagens";
@@ -66,12 +67,13 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
 
         <div className="eyebrow" style={{ marginBottom: 10 }}>Status</div>
         <div className="seg" role="group" aria-label="Status da leitura" style={{ marginBottom: 24 }}>
-          {([["quero_ler", "Quero ler"], ["lendo", "Lendo"], ["lido", "Lido"]] as const).map(([s, nome]) => (
+          {([["quero_ler", "Quero ler"], ["lendo", "Lendo"], ["lido", "Lido"], ["abandonado", "Abandonado"]] as const).map(([s, nome]) => (
             <button key={s} aria-pressed={l.status === s} onClick={() => status(s)}>{nome}</button>
           ))}
         </div>
 
         {l.status === "lendo" && l.paginas ? <div style={{ marginBottom: 24 }}><ProgressoControle livro={l} /></div> : null}
+        {l.status === "abandonado" && <ParouNaPagina livro={l} />}
 
         {dias && (
           <div className="note-box" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
@@ -83,14 +85,20 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
 
         {l.status === "lido" && (
           <div style={{ marginBottom: 24 }}>
-            <div className="eyebrow" style={{ marginBottom: 10 }}>Sua avaliação</div>
+            <div className="eyebrow" style={{ marginBottom: 10 }}>Sua avaliação{l.nota ? ` · ${fmtNota(l.nota)}/10` : ""}</div>
             <div className="notas">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
-                <button key={n} className={n <= (l.nota ?? 0) ? "on" : ""} aria-label={`Nota ${n}`} aria-pressed={l.nota === n} onClick={() => atualizarLivro(l.id, { nota: l.nota === n ? undefined : n })}>{n}</button>
+                <button key={n} className={n <= Math.floor(l.nota ?? 0) ? "on" : n === Math.ceil(l.nota ?? 0) && !Number.isInteger(l.nota ?? 0) ? "meia" : ""} aria-label={`Nota ${n}`} aria-pressed={l.nota === n} onClick={() => atualizarLivro(l.id, { nota: l.nota === n ? undefined : n })}>{n}</button>
               ))}
             </div>
+            {l.nota != null && (
+              <button className="btn btn-sm" style={{ marginTop: 10 }} aria-label="Meio ponto a mais" aria-pressed={!Number.isInteger(l.nota)} disabled={l.nota >= 10}
+                onClick={() => atualizarLivro(l.id, { nota: Number.isInteger(l.nota) ? l.nota! + 0.5 : l.nota! - 0.5 })}>{Number.isInteger(l.nota) ? "+ meio ponto" : "tirar o meio ponto"}</button>
+            )}
           </div>
         )}
+        {l.status !== "quero_ler" && <ClimaRitmo livro={l} />}
+        {l.status === "lido" && <Releituras livro={l} />}
 
         {l.status === "lido" && (
           <label className="conta-desafio">

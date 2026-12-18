@@ -1,6 +1,6 @@
 import type { Livro } from "./types";
 import { corDoLivro, GENERO_CORES } from "./theme";
-import { formatarData, resumoDoAno } from "./utils";
+import { fmtNota, formatarData, resumoDoAno } from "./utils";
 
 /** Desenho de imagens para compartilhar, em canvas (sem dependências). */
 
@@ -101,7 +101,7 @@ export async function cartaoDoLivro(l: Livro, frase?: string): Promise<HTMLCanva
   ctx.fillStyle = TINTA; ctx.font = fonte(700, 74, "mao");
   for (const ln of quebrar(ctx, l.titulo, W - 220).slice(0, 2)) { ctx.fillText(ln, W / 2, y); y += 72; }
   if (l.autor) { ctx.font = fonte(700, 26, "sans"); ctx.fillStyle = SUAVE; ctx.fillText(l.autor.toUpperCase(), W / 2, y - 6); y += 38; }
-  if (l.nota) { ctx.font = fonte(700, 52, "mao"); ctx.fillStyle = ROSA; ctx.fillText(`${l.nota}/10`, W / 2, y + 10); y += 58; }
+  if (l.nota) { ctx.font = fonte(700, 52, "mao"); ctx.fillStyle = ROSA; ctx.fillText(`${fmtNota(l.nota)}/10`, W / 2, y + 10); y += 58; }
   if (frase) {
     ctx.fillStyle = TINTA; ctx.font = `italic ${fonte(400, 36, "serif")}`;
     const linhas = quebrar(ctx, `“${frase}”`, W - 260).slice(0, 5);

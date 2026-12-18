@@ -1,4 +1,5 @@
-export type Status = "quero_ler" | "lendo" | "lido";
+export type Status = "quero_ler" | "lendo" | "lido" | "abandonado";
+export type Ritmo = "lento" | "medio" | "rapido";
 
 export interface Livro {
   id: string;
@@ -24,6 +25,13 @@ export interface Livro {
   colecoes?: string[];
   /** Histórico de leitura: páginas/capítulos lidos por dia. */
   registros?: Registro[];
+  /** Dia em que o livro foi abandonado (status "abandonado"); a página em que parou fica em `paginasLidas`. */
+  abandonadoEm?: string;
+  /** Como foi a leitura: climas (leve, tenso…) e ritmo. */
+  clima?: string[];
+  ritmo?: Ritmo;
+  /** Datas (AAAA-MM-DD) em que o livro foi lido de novo, sem duplicar o título. */
+  releituras?: string[];
   /** Livro lido que não deve contar no desafio do mês nem na meta do ano. */
   foraDoDesafio?: boolean;
   criadoEm?: string;

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { Frase, Livro, Meta } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
-import { anoConclusao, diasDeLeitura, isoLocal, MESES } from "@/lib/utils";
+import { anoConclusao, diasDeLeitura, fmtNota, isoLocal, MESES, resumoHumor, RITMOS } from "@/lib/utils";
 import { useContagem } from "@/lib/hooks";
 import { salvarMeta } from "@/lib/store";
 import { Divisor } from "./Ilustracoes";
@@ -30,13 +30,17 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
       return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     };
     const notas = lidos.filter(l => l.nota);
-    const dist = Array.from({ length: 10 }, (_, i) => notas.filter(l => l.nota === i + 1).length);
+    const dist = Array.from({ length: 10 }, (_, i) => notas.filter(l => Math.round(l.nota ?? 0) === i + 1).length);
     const tempos = lidos.map(l => diasDeLeitura(l.dataInicio, l.dataFim)).filter((n): n is number => n != null);
     const paginas = lidos.filter(l => l.tipoProgresso !== "capitulos").reduce((s, l) => s + (l.paginas ?? 0), 0);
     const melhor = [...notas].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0))[0];
+    const abandonados = livros.filter(l => l.status === "abandonado" && Number((l.abandonadoEm || l.criadoEm || "").slice(0, 4)) === ano).length;
+    const releituras = livros.reduce((s, l) => s + (l.releituras ?? []).filter(x => x.startsWith(String(ano))).length, 0);
+    const humor = resumoHumor(lidos);
     return {
+      abandonados, releituras, humor,
       lidos, porMes, generos: cont(l => l.genero), autores: cont(l => l.autor), dist, paginas, melhor,
-      media: notas.length ? (notas.reduce((s, l) => s + (l.nota ?? 0), 0) / notas.length).toFixed(1) : "—",
+      media: notas.length ? (notas.reduce((s, l) => s + (l.nota ?? 0), 0) / notas.length).toFixed(1).replace(".", ",") : "—",
       diasMedio: tempos.length ? Math.round(tempos.reduce((s, n) => s + n, 0) / tempos.length) : null,
     };
   }, [livros, ano]);
@@ -108,6 +112,7 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
           {[
             [String(d.lidos.length), "Livros lidos"], [d.paginas ? d.paginas.toLocaleString("pt-BR") : "—", "Páginas lidas"],
             [d.media, "Nota média"], [d.diasMedio ? `${d.diasMedio} d` : "—", "Tempo médio por livro"],
+            [String(d.abandonados), "Abandonados"], [String(d.releituras), "Releituras"],
           ].map(([n, l]) => <div key={l}><div className="display" style={{ fontSize: 34, lineHeight: 1 }}>{n}</div><div className="muted" style={{ fontSize: 12, fontWeight: 600, marginTop: 8 }}>{l}</div></div>)}
         </section>
       </div>
@@ -148,7 +153,7 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
 
         <section className="card" style={{ padding: 28 }}>
           <h2 className="h2" style={{ marginBottom: 6 }}>Suas notas</h2>
-          {d.melhor && <p className="muted" style={{ fontSize: 13, margin: "0 0 14px" }}>Melhor do ano: <strong style={{ color: "var(--ink)" }}>{d.melhor.titulo}</strong> ({d.melhor.nota}/10)</p>}
+          {d.melhor && <p className="muted" style={{ fontSize: 13, margin: "0 0 14px" }}>Melhor do ano: <strong style={{ color: "var(--ink)" }}>{d.melhor.titulo}</strong> ({fmtNota(d.melhor.nota!)}/10)</p>}
           <div className="bars" style={{ gridTemplateColumns: "repeat(10, 1fr)", height: 110 }} key={`n${ano}`}>
             {d.dist.map((n, i) => (
               <div className="bar-col" key={i}><span className="v">{n || ""}</span>
@@ -157,6 +162,25 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
           </div>
         </section>
       </div>
+
+      <section className="card reveal" style={{ padding: 28, marginTop: 18 }} aria-label="Humor e ritmo">
+        <div className="section-head"><h2 className="h2">Humor e ritmo</h2><span className="muted" style={{ fontSize: 13 }}>{ano}</span></div>
+        {d.humor.climas.length || d.humor.ritmos.length ? (
+          <>
+            <p style={{ fontSize: 17, fontFamily: "var(--font-hand)", margin: "0 0 16px" }}>
+              Você lê mais livros <b>{(d.humor.climas[0]?.[0] ?? "").toLowerCase() || "variados"}</b>{d.humor.ritmos[0] ? <>, em ritmo <b>{RITMOS.find(r => r.id === d.humor.ritmos[0][0])?.nome.toLowerCase()}</b></> : null}.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 22 }}>
+              <div style={{ display: "grid", gap: 10 }}>{d.humor.climas.slice(0, 5).map(([c, n], i) => (
+                <div className="hbar" key={c}><span style={{ fontWeight: 600 }}>{c}</span><div className="track"><i style={{ width: `${(n / d.humor.climas[0][1]) * 100}%`, background: "var(--rose)", "--i": i } as React.CSSProperties} /></div><b>{n}</b></div>
+              ))}</div>
+              <div style={{ display: "grid", gap: 10 }}>{d.humor.ritmos.map(([r, n], i) => (
+                <div className="hbar" key={r}><span style={{ fontWeight: 600 }}>{RITMOS.find(x => x.id === r)?.nome ?? r}</span><div className="track"><i style={{ width: `${(n / d.humor.ritmos[0][1]) * 100}%`, background: "var(--brass)", "--i": i } as React.CSSProperties} /></div><b>{n}</b></div>
+              ))}</div>
+            </div>
+          </>
+        ) : <p className="muted" style={{ fontSize: 14, margin: 0 }}>Ao terminar um livro, marque como foi a leitura (leve, tenso, emocionante, lento, rápido…). Aqui aparece o seu jeito de ler.</p>}
+      </section>
 
       <section className="card" style={{ padding: 28, marginTop: 18 }}>
         <div className="section-head"><h2 className="h2">Calendário de leitura</h2><span className="muted" style={{ fontSize: 13 }}>últimas 20 semanas</span></div>

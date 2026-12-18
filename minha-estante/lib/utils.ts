@@ -176,3 +176,19 @@ export function resumoDoAno(livros: Livro[], ano: number) {
   const melhorNota = [...lidos].filter(l => l.nota).sort((a, b) => b.nota! - a.nota!)[0] ?? null;
   return { lidos, paginas, generoFavorito, maisRapido, maisLongo, melhorMes, melhorNota, minutos: minutosTotais(livros, ano) };
 }
+
+/* ───────── nota em meios pontos, humor/ritmo e releituras ───────── */
+
+/** 8 → "8", 8.5 → "8,5". */
+export const fmtNota = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ","));
+
+export const CLIMAS = ["Leve", "Tenso", "Emocionante", "Divertido", "Emotivo", "Sombrio"] as const;
+export const RITMOS: { id: "lento" | "medio" | "rapido"; nome: string }[] = [{ id: "lento", nome: "Lento" }, { id: "medio", nome: "Médio" }, { id: "rapido", nome: "Rápido" }];
+
+/** Climas e ritmos mais frequentes entre os livros lidos informados. */
+export function resumoHumor(lidos: Livro[]) {
+  const climas = new Map<string, number>(), ritmos = new Map<string, number>();
+  lidos.forEach(l => { l.clima?.forEach(c => climas.set(c, (climas.get(c) ?? 0) + 1)); if (l.ritmo) ritmos.set(l.ritmo, (ritmos.get(l.ritmo) ?? 0) + 1); });
+  const ord = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]);
+  return { climas: ord(climas), ritmos: ord(ritmos) };
+}
