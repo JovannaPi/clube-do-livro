@@ -128,13 +128,13 @@ const seed = {
   // meta
   await page.locator('.nav').getByRole('button', { name: 'Estatísticas' }).click(); await page.waitForTimeout(900);
   await page.getByLabel('Aumentar meta').click(); await page.waitForTimeout(500);
-  ok('Meta editável (+1 = 13)', await page.getByText('13 livros').isVisible());
+  ok('Meta editável (+1 = 13)', await page.getByText('13 livros', { exact: true }).isVisible());
   await page.screenshot({ path: OUT + '07-stats-full.png', fullPage: true });
 
   // persistência
   await page.reload(); await page.waitForSelector('.hero'); await page.waitForTimeout(500);
   await page.locator('.nav').getByRole('button', { name: 'Estatísticas' }).click(); await page.waitForTimeout(600);
-  ok('Dados persistem após recarregar (meta=13)', await page.getByText('13 livros').isVisible());
+  ok('Dados persistem após recarregar (meta=13)', await page.getByText('13 livros', { exact: true }).isVisible());
 
   // tema escuro
   await page.getByLabel('Ativar modo escuro').click(); await page.waitForTimeout(600);

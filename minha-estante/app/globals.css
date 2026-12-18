@@ -211,11 +211,13 @@ textarea.input { resize: vertical; line-height: 28px; background-image: repeatin
 
 /* carimbo "LIDO" e fita de "lendo" */
 .carimbo {
-  position: absolute; z-index: 3; right: -5%; bottom: 9%; transform: rotate(-13deg); pointer-events: none; text-align: center;
-  padding: 1.5cqw 5cqw; border: .9cqw solid var(--stamp-red); outline: .6cqw solid var(--stamp-red); outline-offset: .8cqw; border-radius: 2cqw; color: var(--stamp-red);
-  background: color-mix(in srgb, #fff 55%, transparent); font-weight: 900; font-size: 11cqw; letter-spacing: .12em; line-height: 1.15; opacity: .92;
+  position: absolute; z-index: 3; right: -4%; bottom: 6%; transform: rotate(-14deg); pointer-events: none; text-align: center;
+  width: 33cqw; aspect-ratio: 1; display: grid; place-content: center; border: .8cqw solid var(--stamp-red); outline: .5cqw solid var(--stamp-red); outline-offset: .7cqw; border-radius: 50%; color: var(--stamp-red);
+  background: color-mix(in srgb, #fff 60%, transparent); font-weight: 900; font-size: 8.5cqw; letter-spacing: .1em; line-height: 1.1; opacity: .93;
 }
-.carimbo small { display: block; font-size: 6.2cqw; letter-spacing: .06em; font-weight: 800; }
+.carimbo-fav { --stamp-red: var(--rose); font-size: 11cqw; }
+.carimbo-fav small { font-size: 4.2cqw; }
+.carimbo small { display: block; font-size: 5cqw; letter-spacing: .06em; font-weight: 800; }
 .dark .carimbo { background: transparent; }
 .marcador { position: absolute; z-index: 3; top: -3px; right: 10%; width: 17cqw; height: 34cqw; padding-top: 4cqw; background: var(--accent); color: #fff; text-align: center; font-family: var(--font-hand); font-weight: 700; font-size: 8.5cqw; line-height: 1; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
 
@@ -665,3 +667,17 @@ body {
 .conta-desafio { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 22px; cursor: pointer; font-size: 14px; }
 .conta-desafio input { margin-top: 3px; accent-color: var(--accent); }
 .conta-desafio small { display: block; color: var(--ink-soft); font-size: 12px; margin-top: 2px; }
+
+/* tipografias alternadas nas lombadas */
+.spine.sp-serif .spine-title { font-family: var(--font-serif, Georgia, serif); font-weight: 700; font-size: 15px; letter-spacing: .01em; }
+.spine.sp-caps .spine-title { font-family: var(--font-sans, system-ui, sans-serif); font-weight: 800; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* passaporte literário */
+.carimbos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 22px 12px; }
+.carimbo-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.selo-redondo { width: 86px; height: 86px; border-radius: 50%; display: grid; place-content: center; text-align: center; transform: rotate(var(--rot)); border: 3px dashed var(--line); color: var(--ink-soft); opacity: .55; font-family: var(--font-hand); font-size: 24px; line-height: 1; }
+.selo-redondo small { display: block; font-family: var(--font-sans); font-size: 8.5px; font-weight: 800; letter-spacing: .06em; margin-top: 3px; }
+.carimbo-item[data-ganho="true"] .selo-redondo { border: 3px solid var(--c); outline: 2px solid var(--c); outline-offset: 3px; color: var(--c); opacity: .95; background: color-mix(in srgb, var(--c) 9%, transparent); animation: carimbar .5s var(--ease) both; }
+.carimbo-nome { font-family: var(--font-hand); font-size: 19px; font-weight: 700; line-height: 1; }
+.carimbo-dica { font-size: 11.5px; color: var(--ink-soft); line-height: 1.3; }
+.carimbo-item[data-ganho="false"] .carimbo-nome { color: var(--ink-soft); }

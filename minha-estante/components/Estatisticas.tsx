@@ -10,6 +10,7 @@ import { salvarMeta } from "@/lib/store";
 import { Divisor } from "./Ilustracoes";
 import EstanteDoAno from "./EstanteDoAno";
 import Retrospectiva from "./Retrospectiva";
+import Passaporte from "./Passaporte";
 
 export default function Estatisticas({ livros, frases = [], meta, onAbrir = () => {} }: { livros: Livro[]; frases?: Frase[]; meta: Meta; onAbrir?: (id: string) => void }) {
   const [retro, setRetro] = useState(false);
@@ -112,6 +113,8 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
         </section>
       </div>
 
+      <Passaporte livros={livros} frases={frases} meta={meta} ano={ano} />
+
       <section className="card reveal" style={{ "--i": 2, padding: 28, marginTop: 18 } as React.CSSProperties}>
         <EstanteDoAno livros={livros} ano={ano} onAbrir={onAbrir} />
       </section>
@@ -143,7 +146,7 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
           {d.autores.length ? <div style={{ display: "grid", gap: 12 }}>{d.autores.map(([g, n], i) => (
             <div className="hbar" key={g}><span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={g}>{g}</span>
               <div className="track"><i style={{ width: `${(n / d.autores[0][1]) * 100}%`, background: "var(--brass)", "--i": i } as React.CSSProperties} /></div><b>{n}</b></div>
-          ))}</div> : <p className="muted" style={{ fontSize: 14 }}>Ainda sem dados neste ano.</p>}
+          ))}</div> : <p className="muted" style={{ fontSize: 14 }}>Este ano ainda não tem lombadas. A primeira página está esperando por você.</p>}
         </section>
 
         <section className="card" style={{ padding: 28 }}>
