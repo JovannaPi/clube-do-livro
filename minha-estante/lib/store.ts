@@ -19,6 +19,7 @@ export async function criarLivro(dados: Partial<Livro>) {
     status,
     dataInicio: dados.dataInicio ?? (status !== "quero_ler" ? hoje() : undefined),
     dataFim: dados.dataFim ?? (status === "lido" ? hoje() : undefined),
+    abandonadoEm: status === "abandonado" ? dados.abandonadoEm ?? hoje() : undefined,
     paginasLidas: status === "lido" ? dados.paginas : dados.paginasLidas,
     criadoEm: new Date().toISOString(),
   }));
@@ -36,6 +37,8 @@ export async function excluirLivro(id: string) {
 export async function mudarStatus(l: Livro, status: Status) {
   const up: Partial<Livro> = { status };
   if (status !== "quero_ler" && !l.dataInicio) up.dataInicio = hoje();
+  if (status === "abandonado") { up.abandonadoEm = l.abandonadoEm ?? hoje(); }
+  else if (l.abandonadoEm) up.abandonadoEm = undefined;
   if (status === "lido") {
     if (!l.dataFim) up.dataFim = hoje();
     if (l.paginas) Object.assign(up, comRegistro(l, l.paginas));

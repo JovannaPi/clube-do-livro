@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { X } from "lucide-react";
 import type { Frase, Livro } from "@/lib/types";
-import { resumoDoAno } from "@/lib/utils";
+import { fmtNota, resumoDoAno } from "@/lib/utils";
 import { useEscape } from "@/lib/hooks";
 import { Divisor, Gato } from "./Ilustracoes";
 import EstanteDoAno from "./EstanteDoAno";
@@ -52,7 +52,7 @@ export default function Retrospectiva({ livros, frases, ano, onFechar, onAbrir }
             <ul className="retro-curiosidades">
               {r.maisRapido && <li><b>Leitura mais veloz:</b> {r.maisRapido.l.titulo} <span className="muted">({r.maisRapido.d} {r.maisRapido.d === 1 ? "dia" : "dias"})</span></li>}
               {r.maisLongo && <li><b>O mais longo:</b> {r.maisLongo.titulo} <span className="muted">({r.maisLongo.paginas} págs)</span></li>}
-              {r.melhorNota && <li><b>Maior nota:</b> {r.melhorNota.titulo} <span className="muted">({r.melhorNota.nota}/10)</span></li>}
+              {r.melhorNota && <li><b>Maior nota:</b> {r.melhorNota.titulo} <span className="muted">({fmtNota(r.melhorNota.nota!)}/10)</span></li>}
             </ul>
             {frase && (
               <figure className="quote-hero" style={{ margin: "26px 0" }}>

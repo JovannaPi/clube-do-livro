@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { Frase, Livro } from "@/lib/types";
-import { formatarData, unidade } from "@/lib/utils";
+import { fmtNota, formatarData, unidade } from "@/lib/utils";
 
 type Evento = { data: string; texto: string; extra?: string; tipo: "marco" | "leitura" | "frase" };
 
@@ -17,7 +17,9 @@ export function LinhaDoTempo({ livro, frases }: { livro: Livro; frases: Frase[] 
     });
     frases.filter(f => f.livro.trim().toLowerCase() === livro.titulo.trim().toLowerCase())
       .forEach(f => ev.push({ data: f.criadoEm.slice(0, 10), texto: `“${f.texto.length > 90 ? f.texto.slice(0, 90) + "…" : f.texto}”`, extra: f.pagina ? `p. ${f.pagina}` : undefined, tipo: "frase" }));
-    if (livro.status === "lido" && livro.dataFim) ev.push({ data: livro.dataFim, texto: "Terminou o livro", extra: livro.nota ? `nota ${livro.nota}/10` : undefined, tipo: "marco" });
+    if (livro.status === "lido" && livro.dataFim) ev.push({ data: livro.dataFim, texto: "Terminou o livro", extra: livro.nota ? `nota ${fmtNota(livro.nota)}/10` : undefined, tipo: "marco" });
+    if (livro.status === "abandonado" && livro.abandonadoEm) ev.push({ data: livro.abandonadoEm, texto: "Deixou de lado", extra: livro.paginasLidas ? `parou em ${livro.paginasLidas} ${unidade(livro)}` : undefined, tipo: "marco" });
+    (livro.releituras ?? []).forEach(d => ev.push({ data: d, texto: "Leu de novo", tipo: "marco" }));
     return ev.sort((a, b) => a.data.localeCompare(b.data));
   }, [livro, frases]);
 

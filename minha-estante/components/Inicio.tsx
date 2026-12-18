@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Plus, BookOpen } from "lucide-react";
 import type { Frase, Livro, Meta } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
-import { anoConclusao, saudacao, unidade, previsaoTermino } from "@/lib/utils";
+import { anoConclusao, fmtNota, saudacao, unidade, previsaoTermino } from "@/lib/utils";
 import { useContagem, useTilt } from "@/lib/hooks";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
@@ -143,7 +143,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
           <div className="hscroll">
             {recentes.map(l => (
               <button key={l.id} className="capa-item" onClick={() => onAbrir(l.id)} aria-label={l.titulo}>
-                <Capa livro={l}>{l.nota ? <span className="capa-badge" style={{ color: "var(--brass)", fontSize: 11, fontWeight: 800 }}>{l.nota}</span> : null}</Capa>
+                <Capa livro={l}>{l.nota ? <span className="capa-badge" style={{ color: "var(--brass)", fontSize: 11, fontWeight: 800 }}>{fmtNota(l.nota)}</span> : null}</Capa>
               </button>
             ))}
           </div>

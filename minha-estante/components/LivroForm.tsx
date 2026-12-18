@@ -79,7 +79,7 @@ export default function LivroForm({ inicial, generosExtras, onSalvar, onFechar }
           <div>
             <div className="field"><span>Status</span></div>
             <div className="seg" role="group" aria-label="Status">
-              {([["quero_ler", "Quero ler"], ["lendo", "Lendo"], ["lido", "Lido"]] as const).map(([s, n]) => <button key={s} type="button" aria-pressed={form.status === s} onClick={() => set("status", s)}>{n}</button>)}
+              {([["quero_ler", "Quero ler"], ["lendo", "Lendo"], ["lido", "Lido"], ["abandonado", "Abandonado"]] as const).map(([s, n]) => <button key={s} type="button" aria-pressed={form.status === s} onClick={() => set("status", s)}>{n}</button>)}
             </div>
           </div>
         </div>

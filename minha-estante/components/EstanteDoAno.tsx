@@ -5,14 +5,14 @@ import { Share2 } from "lucide-react";
 import type { Livro } from "@/lib/types";
 import { corDoLivro, hash, padraoDoLivro, trama } from "@/lib/theme";
 import { useCorDaCapa } from "@/lib/corCapa";
-import { resumoDoAno } from "@/lib/utils";
+import { fmtNota, resumoDoAno } from "@/lib/utils";
 import { estanteDoAnoImagem } from "@/lib/imagens";
 import ImagemDialog from "./ImagemDialog";
 
 function LombadaAno({ l, largura, altura, onAbrir }: { l: Livro; largura: number; altura: number; onAbrir?: (id: string) => void }) {
   const cor = useCorDaCapa(l.capaUrl) ?? corDoLivro(l.titulo, l.genero);
   return (
-    <button className="spine" aria-label={l.titulo} title={`${l.titulo}${l.nota ? ` · ${l.nota}/10` : ""}`} onClick={() => onAbrir?.(l.id)}
+    <button className="spine" aria-label={l.titulo} title={`${l.titulo}${l.nota ? ` · ${fmtNota(l.nota)}/10` : ""}`} onClick={() => onAbrir?.(l.id)}
       style={{ width: largura, height: altura, backgroundColor: cor, "--trama": `url("${trama(padraoDoLivro(l.titulo, l.genero))}")` } as React.CSSProperties}>
       <span className="spine-title" style={{ fontSize: 13 }}>{l.titulo}</span>
     </button>

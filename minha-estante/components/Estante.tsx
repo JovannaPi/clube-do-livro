@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Dices, Search, Plus, LayoutGrid, List, Library, Heart, X, Check } from "lucide-react";
+import { Dices, Search, Plus, LayoutGrid, List, Library, Heart, X, Check, BookX } from "lucide-react";
 import type { Colecao, Livro, Status } from "@/lib/types";
 import { corDoLivro, hash } from "@/lib/theme";
-import { normalizar } from "@/lib/utils";
+import { fmtNota, normalizar } from "@/lib/utils";
 import { useLargura } from "@/lib/hooks";
 import { Carimbo } from "./Carimbo";
 import { useCorDaCapa } from "@/lib/corCapa";
@@ -22,9 +22,10 @@ const FILTROS: { id: Filtro; label: string }[] = [
   { id: "lendo", label: "Lendo" },
   { id: "quero_ler", label: "Quero ler" },
   { id: "lido", label: "Lidos" },
+  { id: "abandonado", label: "Abandonados" },
   { id: "favoritos", label: "Favoritos" },
 ];
-const STATUS_LABEL: Record<Status, string> = { lendo: "Lendo", quero_ler: "Quero ler", lido: "Lido" };
+const STATUS_LABEL: Record<Status, string> = { lendo: "Lendo", quero_ler: "Quero ler", lido: "Lido", abandonado: "Abandonado" };
 
 /** Uma lombada: a cor vem da capa (imagem) ou, sem imagem, do tema do livro. */
 function Lombada({ l, i, largura, altura, fonte, onAbrir }: { l: Livro; i: number; largura: number; altura: number; fonte: string; onAbrir: (id: string) => void }) {
@@ -57,7 +58,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
 
   const contagem = useMemo(() => ({
     todos: livros.length, favoritos: livros.filter(l => l.favorito).length,
-    lendo: livros.filter(l => l.status === "lendo").length, quero_ler: livros.filter(l => l.status === "quero_ler").length, lido: livros.filter(l => l.status === "lido").length,
+    lendo: livros.filter(l => l.status === "lendo").length, quero_ler: livros.filter(l => l.status === "quero_ler").length, lido: livros.filter(l => l.status === "lido").length, abandonado: livros.filter(l => l.status === "abandonado").length,
   }), [livros]);
 
   const contColecoes = useMemo(() => colecoes.map(c => [c.id, c.nome, livros.filter(l => l.colecoes?.includes(c.id)).length] as const).filter(x => x[2] > 0), [colecoes, livros]);
@@ -167,6 +168,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
                 <Capa livro={l}>
                   {l.favorito && <span className="capa-badge" aria-label="Favorito"><Heart size={13} fill="currentColor" /></span>}
                   {l.status !== "lido" && l.favorito && <span className="carimbo" aria-hidden><Carimbo s={{ curto: "FAVORITO", cor: "#d9577a", Icone: Heart, forma: "anel", data: "fav" }} tamanho={100} forte /></span>}
+                  {l.status === "abandonado" && <span className="carimbo" aria-hidden><Carimbo s={{ curto: "ABANDONADO", cor: "#5f6f8f", Icone: BookX, forma: "postal", data: "x" }} tamanho={100} semData forte /></span>}
                   {l.status === "lido" && <SeloDeCapa selos={selosPorLivro.get(l.id) ?? []} />}
                   {l.status === "lido" && <span className="carimbo" aria-hidden><Carimbo s={{ curto: "LIDO", cor: "#c0392b", Icone: Check, forma: "festonado", data: l.dataFim || "lido" }} tamanho={100} semData forte /></span>}
                   {l.status === "lendo" && <span className="marcador" aria-hidden>{l.paginas ? `${Math.min(100, Math.round(((l.paginasLidas ?? 0) / l.paginas) * 100))}%` : ""}</span>}
@@ -174,7 +176,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
                 </Capa>
                 <span className="capa-meta" style={{ display: "block" }}>
                   <span className="t" style={{ display: "block" }}>{l.titulo}</span>
-                  <span className="a" style={{ display: "block" }}>{l.status === "lido" && l.nota ? `★ ${l.nota}/10 · ` : ""}{l.autor || STATUS_LABEL[l.status]}</span>
+                  <span className="a" style={{ display: "block" }}>{l.status === "lido" && l.nota ? `★ ${fmtNota(l.nota)}/10 · ` : ""}{l.autor || STATUS_LABEL[l.status]}</span>
                 </span>
               </button>
             ))}
@@ -192,7 +194,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
                   <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <span className="tag">{STATUS_LABEL[l.status]}</span>
                     {l.genero && <span className="tag" style={{ background: `color-mix(in srgb, ${corDoLivro(l.titulo, l.genero)} 16%, transparent)`, color: corDoLivro(l.titulo, l.genero) }}>{l.genero}</span>}
-                    {l.nota ? <span className="tag" style={{ background: "color-mix(in srgb, var(--brass) 18%, transparent)", color: "var(--brass)" }}>★ {l.nota}/10</span> : null}
+                    {l.nota ? <span className="tag" style={{ background: "color-mix(in srgb, var(--brass) 18%, transparent)", color: "var(--brass)" }}>★ {fmtNota(l.nota)}/10</span> : null}
                     {l.tags?.map(t => <span key={t} className="tag" style={{ background: "var(--line)", color: "var(--ink-soft)" }}>#{t}</span>)}
                   </span>
                 </span>
