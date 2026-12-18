@@ -58,8 +58,8 @@ export default function LivroForm({ inicial, generosExtras, onSalvar, onFechar }
               <datalist id="generos">{generos.map(g => <option key={g} value={g} />)}</datalist></label>
             <label className="field">
               <span style={{ display: "flex", justifyContent: "space-between" }}>Tamanho
-                <span style={{ display: "flex", gap: 8 }}>
-                  {(["paginas", "capitulos"] as const).map(tp => <button key={tp} type="button" onClick={() => set("tipoProgresso", tp)} style={{ background: "none", border: 0, padding: 0, font: "inherit", cursor: "pointer", color: form.tipoProgresso === tp ? "var(--accent)" : "var(--ink-soft)", textDecoration: form.tipoProgresso === tp ? "underline" : "none" }}>{tp === "paginas" ? "págs" : "cap."}</button>)}
+                <span style={{ display: "flex", gap: 0, alignItems: "center" }}>
+                  {(["paginas", "capitulos"] as const).map(tp => <button key={tp} type="button" onClick={() => set("tipoProgresso", tp)} className="toggle-tam" style={{ color: form.tipoProgresso === tp ? "var(--accent)" : "var(--ink-soft)", textDecoration: form.tipoProgresso === tp ? "underline" : "none" }}>{tp === "paginas" ? "págs" : "cap."}</button>)}
                 </span>
               </span>
               <input className="input" type="number" min={0} value={form.paginas ?? ""} onChange={e => set("paginas", num(e.target.value))} />

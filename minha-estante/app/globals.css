@@ -688,3 +688,19 @@ body {
   .seg { grid-template-columns: repeat(2, 1fr); }
   .seg button { font-size: 14px; padding: 11px 4px; }
 }
+
+/* ═════════ Textos e botões maiores (leitura e toque no celular) ═════════ */
+.tabbar button, .chip-count, .ficha-qtd, .bar-col .m { font-size: 12px; }
+.chip-count { font-size: 12px; }
+@media (pointer: coarse), (max-width: 720px) {
+  .tabbar button { font-size: 12px; min-height: 52px; }
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 44px; padding: 8px 14px; }
+  .chip { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+  .icon-btn { width: 44px !important; height: 44px !important; }
+  .postit .pontos { width: 44px; height: 44px; top: 4px; right: 6px; }
+  .input { min-height: 44px; }
+  input[type="range"] { height: 44px; cursor: pointer; }
+  .toggle-tam { min-height: 44px; min-width: 44px; justify-content: center; }
+}
+.toggle-tam { background: none; border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; padding: 0 4px; }
