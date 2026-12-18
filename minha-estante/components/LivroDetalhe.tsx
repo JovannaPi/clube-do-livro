@@ -56,7 +56,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
             {l.serie && <div style={{ color: "var(--accent)", fontWeight: 700, fontSize: 13 }}>{l.serie}{l.volume ? ` · vol. ${l.volume}` : ""}</div>}
             <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{l.autor}</div>
             {l.paginas ? <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{l.paginas} {unidade(l)}</div> : null}
-            <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 14 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: "auto", paddingTop: 14 }}>
               {l.status === "lendo" && onLer && <button className="btn btn-sm btn-primary" onClick={() => onLer(l.id)}><BookOpen size={14} /> Ler agora</button>}
               <button className="btn btn-sm" aria-pressed={!!l.favorito} onClick={() => atualizarLivro(l.id, { favorito: !l.favorito })} style={l.favorito ? { color: "var(--rose)", borderColor: "var(--rose)" } : undefined}>
                 <Heart size={14} fill={l.favorito ? "currentColor" : "none"} /> {l.favorito ? "Favorito" : "Favoritar"}
