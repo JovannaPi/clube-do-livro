@@ -10,7 +10,6 @@ import { salvarMeta } from "@/lib/store";
 import { Divisor } from "./Ilustracoes";
 import EstanteDoAno from "./EstanteDoAno";
 import Retrospectiva from "./Retrospectiva";
-import Passaporte from "./Passaporte";
 
 export default function Estatisticas({ livros, frases = [], meta, onAbrir = () => {} }: { livros: Livro[]; frases?: Frase[]; meta: Meta; onAbrir?: (id: string) => void }) {
   const [retro, setRetro] = useState(false);
@@ -112,8 +111,6 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
           ].map(([n, l]) => <div key={l}><div className="display" style={{ fontSize: 34, lineHeight: 1 }}>{n}</div><div className="muted" style={{ fontSize: 12, fontWeight: 600, marginTop: 8 }}>{l}</div></div>)}
         </section>
       </div>
-
-      <Passaporte livros={livros} frases={frases} meta={meta} ano={ano} />
 
       <section className="card reveal" style={{ "--i": 2, padding: 28, marginTop: 18 } as React.CSSProperties}>
         <EstanteDoAno livros={livros} ano={ano} onAbrir={onAbrir} />

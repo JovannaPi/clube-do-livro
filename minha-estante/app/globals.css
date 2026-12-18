@@ -663,16 +663,10 @@ body {
 .spine.sp-serif .spine-title { font-family: var(--font-serif, Georgia, serif); font-weight: 700; font-size: 15px; letter-spacing: .01em; }
 .spine.sp-caps .spine-title { font-family: var(--font-sans, system-ui, sans-serif); font-weight: 800; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; }
 
-/* passaporte literário */
-.carimbos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 26px 12px; }
-.carimbo-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
 .selo-redondo { display: block; width: 112px; height: 112px; transform: rotate(var(--rot)); }
-.carimbo-item[data-ganho="true"] .selo-redondo { animation: carimbar .55s var(--ease) both; }
-.carimbo-item[data-ganho="true"] .carimbo-svg { filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--c) 18%, transparent)); }
-.carimbo-svg { color: var(--c); overflow: visible; }
+.carimbo-svg { overflow: visible; }
 .carimbo-nome { font-family: var(--font-hand); font-size: 19px; font-weight: 700; line-height: 1; }
 .carimbo-dica { font-size: 11.5px; color: var(--ink-soft); line-height: 1.3; }
-.carimbo-item[data-ganho="false"] .carimbo-nome { color: var(--ink-soft); }
 
 /* carimbo especial no topo da capa + lista no detalhe */
 .carimbo.carimbo-especial { right: auto; left: -9%; bottom: auto; top: 2%; width: 40cqw; transform: rotate(9deg); }
