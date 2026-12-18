@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Clock, Pencil, Share2, Heart, Trash2, X } from "lucide-react";
+import { BookOpen, Check, Clock, Pencil, Share2, Heart, Trash2, X } from "lucide-react";
 import type { Colecao, Frase, Livro, Status } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { diasDeLeitura, formatarData, unidade } from "@/lib/utils";
@@ -8,6 +8,8 @@ import { useEscape, useTilt } from "@/lib/hooks";
 import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
+import { Carimbo } from "./Carimbo";
+import SelosEspeciais from "./SelosDoLivro";
 import { LinhaDoTempo, Selos } from "./DiarioLivro";
 import ImagemDialog from "./ImagemDialog";
 import { cartaoDoLivro } from "@/lib/imagens";
@@ -43,7 +45,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
         </div>
 
         <div className="sheet-hero">
-          <div className="tilt" {...tilt} style={{ width: 128, flex: "none", position: "relative" }}><Capa livro={l} />{l.status === "lido" && <span className="carimbo-grande" aria-hidden>LIDO{l.nota ? <small>{l.nota}/10</small> : null}</span>}</div>
+          <div className="tilt" {...tilt} style={{ width: 128, flex: "none", position: "relative" }}><Capa livro={l} />{l.status === "lido" && <span className="carimbo-grande" aria-hidden><Carimbo tamanho={84} forte semData s={{ curto: "LIDO", cor: "#c0392b", Icone: Check, forma: "festonado", data: l.dataFim || "lido", centro: l.nota ? String(l.nota) : undefined }} /></span>}</div>
           <div style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
             <div className="eyebrow" style={{ color: cor }}>{l.genero ?? "Sem gênero"}</div>
             <h2 className="display" style={{ fontSize: 40, lineHeight: .95, margin: "8px 0" }}>{l.titulo}</h2>
@@ -97,6 +99,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
           </label>
         )}
 
+        <SelosEspeciais livro={l} todos={todos} />
         <Selos livro={l} todos={todos} />
         <LinhaDoTempo livro={l} frases={frases} />
 

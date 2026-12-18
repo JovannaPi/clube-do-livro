@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Dices, Search, Plus, LayoutGrid, List, Library, Heart, X } from "lucide-react";
+import { Dices, Search, Plus, LayoutGrid, List, Library, Heart, X, Check } from "lucide-react";
 import type { Colecao, Livro, Status } from "@/lib/types";
 import { corDoLivro, hash } from "@/lib/theme";
 import { normalizar } from "@/lib/utils";
 import { useCabem } from "@/lib/hooks";
+import { Carimbo } from "./Carimbo";
+import { SeloDeCapa, useSelosPorLivro } from "./SelosDoLivro";
 import Capa from "./Capa";
 import { Divisor, Gato } from "./Ilustracoes";
 import Sorteio from "./Sorteio";
@@ -29,6 +31,7 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
   const [ordem, setOrdem] = useState<Ordem>("titulo");
   const [busca, setBusca] = useState("");
   const [visao, setVisao] = useState<Visao>("lombadas");
+  const selosPorLivro = useSelosPorLivro(livros);
   const [genero, setGenero] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [serie, setSerie] = useState<string | null>(null);
@@ -146,8 +149,9 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
               <button key={l.id} className="capa-item reveal" style={{ "--i": i } as React.CSSProperties} onClick={() => onAbrir(l.id)} aria-label={l.titulo}>
                 <Capa livro={l}>
                   {l.favorito && <span className="capa-badge" aria-label="Favorito"><Heart size={13} fill="currentColor" /></span>}
-                  {l.status !== "lido" && l.favorito && <span className="carimbo carimbo-fav" aria-hidden>♥<small>FAVORITO</small></span>}
-                  {l.status === "lido" && <span className="carimbo" aria-hidden>LIDO{l.dataFim ? <small>{new Date(l.dataFim + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</small> : null}</span>}
+                  {l.status !== "lido" && l.favorito && <span className="carimbo" aria-hidden><Carimbo s={{ curto: "FAVORITO", cor: "#d9577a", Icone: Heart, forma: "anel", data: "fav" }} tamanho={100} forte /></span>}
+                  {l.status === "lido" && <SeloDeCapa selos={selosPorLivro.get(l.id) ?? []} />}
+                  {l.status === "lido" && <span className="carimbo" aria-hidden><Carimbo s={{ curto: "LIDO", cor: "#c0392b", Icone: Check, forma: "festonado", data: l.dataFim || "lido" }} tamanho={100} semData forte /></span>}
                   {l.status === "lendo" && <span className="marcador" aria-hidden>{l.paginas ? `${Math.min(100, Math.round(((l.paginasLidas ?? 0) / l.paginas) * 100))}%` : ""}</span>}
                   {l.status === "lendo" && l.paginas ? <span className="mini-progress"><i style={{ width: `${Math.min(100, ((l.paginasLidas ?? 0) / l.paginas) * 100)}%` }} /></span> : null}
                 </Capa>
