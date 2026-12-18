@@ -660,3 +660,8 @@ body {
 .postit .pontos:hover, .postit .pontos[aria-expanded="true"] { opacity: 1; background: rgba(38, 35, 47, .1); }
 .dark .postit .pontos:hover, .dark .postit .pontos[aria-expanded="true"] { background: rgba(244, 234, 216, .15); }
 .edicao-meta { animation: view-in .25s var(--ease) both; }
+
+/* Livro lido que não conta nas metas */
+.conta-desafio { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 22px; cursor: pointer; font-size: 14px; }
+.conta-desafio input { margin-top: 3px; accent-color: var(--accent); }
+.conta-desafio small { display: block; color: var(--ink-soft); font-size: 12px; margin-top: 2px; }

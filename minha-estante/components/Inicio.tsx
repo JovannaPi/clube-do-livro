@@ -16,7 +16,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
   const lendo = useMemo(() => livros.filter(l => l.status === "lendo"), [livros]);
   const fila = useMemo(() => livros.filter(l => l.status === "quero_ler"), [livros]);
   const recentes = useMemo(() => livros.filter(l => l.status === "lido").sort((a, b) => (b.dataFim ?? "").localeCompare(a.dataFim ?? "")).slice(0, 8), [livros]);
-  const lidosAno = livros.filter(l => l.status === "lido" && anoConclusao(l) === meta.ano).length;
+  const lidosAno = livros.filter(l => l.status === "lido" && !l.foraDoDesafio && anoConclusao(l) === meta.ano).length;
   const pctMeta = Math.min(100, Math.round((lidosAno / (meta.meta || 1)) * 100));
   const frase = useMemo(() => (frases.length ? frases[Math.floor(Math.random() * frases.length)] : null), [frases.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
