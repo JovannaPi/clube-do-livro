@@ -127,7 +127,7 @@ export function livrosParados(livros: Livro[], limite = 14): { livro: Livro; dia
 }
 
 export function concluidosNoMes(livros: Livro[], mes: string) {
-  return livros.filter(l => l.status === "lido" && (l.dataFim || l.criadoEm || "").slice(0, 7) === mes).length;
+  return livros.filter(l => l.status === "lido" && !l.foraDoDesafio && (l.dataFim || l.criadoEm || "").slice(0, 7) === mes).length;
 }
 
 /* ───────── tempo de leitura, humor do gato e retrospectiva ───────── */

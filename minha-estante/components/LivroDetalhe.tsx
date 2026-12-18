@@ -90,6 +90,13 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
           </div>
         )}
 
+        {l.status === "lido" && (
+          <label className="conta-desafio">
+            <input type="checkbox" checked={!l.foraDoDesafio} onChange={e => atualizarLivro(l.id, { foraDoDesafio: e.target.checked ? undefined : true })} />
+            <span>Conta no desafio do mês e na meta do ano<small>{l.foraDoDesafio ? "Desmarcado: lido antes, não entra nas metas." : "Desmarque se já tinha lido antes de usar a estante."}</small></span>
+          </label>
+        )}
+
         <Selos livro={l} todos={todos} />
         <LinhaDoTempo livro={l} frases={frases} />
 

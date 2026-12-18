@@ -24,6 +24,8 @@ export interface Livro {
   colecoes?: string[];
   /** Histórico de leitura: páginas/capítulos lidos por dia. */
   registros?: Registro[];
+  /** Livro lido que não deve contar no desafio do mês nem na meta do ano. */
+  foraDoDesafio?: boolean;
   criadoEm?: string;
   /** Livro de demonstração (botão "Popular com exemplos"). */
   exemplo?: boolean;
