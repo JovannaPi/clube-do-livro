@@ -229,7 +229,7 @@ textarea.input { resize: vertical; line-height: 28px; background-image: repeatin
 
 /* estante de madeira */
 .shelf { display: flex; flex-direction: column; gap: 0; }
-.shelf-row { position: relative; display: flex; align-items: flex-end; gap: 3px; padding: 0 14px; min-height: 220px; }
+.shelf-row { position: relative; display: flex; align-items: flex-end; gap: 3px; padding: 0 14px; min-height: 220px; overflow-x: clip; }
 .shelf-plank { height: 22px; border-radius: 3px; margin: 0 -6px 34px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 60px), linear-gradient(180deg, var(--wood-1), var(--wood-2)); box-shadow: 0 14px 18px -10px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .16); }
 .spine { position: relative; flex: none; border: 0; padding: 0; cursor: pointer; border-radius: 3px 3px 1px 1px; color: #fff; overflow: hidden; transform-origin: bottom center; transition: transform .35s var(--ease), box-shadow .35s var(--ease);
   box-shadow: inset 2px 0 0 rgba(255, 255, 255, .2), inset -3px 0 4px rgba(0, 0, 0, .3), 0 1px 0 rgba(0, 0, 0, .3); background-image: var(--trama), linear-gradient(90deg, rgba(255,255,255,.12), rgba(0,0,0,.18)); background-size: 18px 18px, 100% 100%; }
@@ -646,7 +646,7 @@ body {
     radial-gradient(520px 380px at 96% 92%, rgba(160, 130, 230, .14), transparent 62%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'><g fill='none' stroke='%23f4ead8' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round' opacity='.09'><g transform='translate(14 40) rotate(-30)'><path d='M0 0 Q14 -6 30 -2' /><path d='M8 -3 q2 -9 11 -10 q0 8 -11 10z M16 -4 q1 8 10 8 q0 -7 -10 -8z M23 -3 q3 -7 10 -6 q-1 6 -10 6z' /></g><g transform='translate(88 128) rotate(150)'><path d='M0 0 Q14 -6 30 -2' /><path d='M8 -3 q2 -9 11 -10 q0 8 -11 10z M16 -4 q1 8 10 8 q0 -7 -10 -8z M23 -3 q3 -7 10 -6 q-1 6 -10 6z' /></g><path d='M100 18 a9 9 0 1 0 8 14 a7 7 0 0 1 -8 -14z' /><path d='M112 84 q0 6 6 6 q-6 0 -6 6 q0 -6 -6 -6 q6 0 6 -6z' /><path d='M40 100 q0 4 4 4 q-4 0 -4 4 q0 -4 -4 -4 q4 0 4 -4z' /><circle cx='60' cy='18' r='1.2' /><circle cx='126' cy='56' r='1.2' /><circle cx='22' cy='78' r='1.2' /></g></svg>");
 }
-.topbar { background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.topbar { background: var(--bg); box-shadow: 0 6px 14px -10px rgba(60, 40, 20, .35); }
 
 /* pontinhos de edição nos post-its */
 .postit .pontos { position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .6; cursor: pointer; transition: opacity .2s, background .2s; }
