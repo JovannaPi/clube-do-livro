@@ -7,7 +7,6 @@ import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore"
 import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
 import { removerExemplos } from "@/lib/exemplos";
-import { ESTANTE_ANTIGA, importar, pendentes } from "@/lib/importacao";
 import { humorDoGato } from "@/lib/utils";
 import Inicio from "@/components/Inicio";
 import Estante from "@/components/Estante";
@@ -34,7 +33,6 @@ type TabId = (typeof TABS)[number]["id"];
 export default function MinhaEstante() {
   const [tab, setTab] = useState<TabId>("inicio");
   const [isDark, setIsDark] = useState(false);
-  const [importando, setImportando] = useState(false);
   const [lendoId, setLendoId] = useState<string | null>(null);
   const [livros, setLivros] = useState<Livro[] | null>(null);
   const [frases, setFrases] = useState<Frase[]>([]);
@@ -120,13 +118,6 @@ export default function MinhaEstante() {
           <footer className="rodape-demo">
             <div style={{ margin: "0 0 14px" }}><PWA /></div>
             {tab === "inicio" && <img className="exlibris-rodape" src="/ex-libris.webp" alt="" width={190} height={190} loading="lazy" />}
-            {pendentes(ESTANTE_ANTIGA, lista).length > 0 && (
-              <p style={{ margin: "0 0 14px" }}><button className="btn btn-sm" disabled={importando} onClick={async () => {
-                const falta = pendentes(ESTANTE_ANTIGA, lista).length;
-                if (!confirm(`Trazer ${falta} livros da sua estante antiga? Entram como "Quero ler", agrupados em coleções (Arsène Lupin, Harry Potter, Sherlock Holmes, Agatha Christie, Stephen King, Hitman). Nada do que já existe é alterado.`)) return;
-                setImportando(true); try { await importar(ESTANTE_ANTIGA, lista, colecoes); } finally { setImportando(false); }
-              }}>{importando ? "Importando…" : `Importar minha estante antiga (${pendentes(ESTANTE_ANTIGA, lista).length})`}</button></p>
-            )}
             {lista.some(l => l.exemplo) && <button className="link-discreto" onClick={async () => { if (confirm("Remover apenas os livros de exemplo? Os seus livros continuam.")) await removerExemplos(lista); }}>Remover livros de exemplo</button>}
           </footer>
         )}
