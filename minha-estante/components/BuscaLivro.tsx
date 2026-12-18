@@ -26,7 +26,7 @@ export default function BuscaLivro({ onEscolher }: { onEscolher: (dados: Partial
 
   async function escolher(r: ResultadoBusca) {
     setAplicando(r.id);
-    const sinopse = await buscarSinopse(r.id);
+    const sinopse = r.sinopse ?? (r.id.startsWith("/") ? await buscarSinopse(r.id) : undefined);
     onEscolher({
       titulo: r.titulo, autor: r.autor, capaUrl: r.capaUrl, genero: r.genero,
       ...(r.paginas ? { paginas: r.paginas, tipoProgresso: "paginas" as const } : {}),
@@ -53,7 +53,7 @@ export default function BuscaLivro({ onEscolher }: { onEscolher: (dados: Partial
           {itens.map(r => (
             <li key={r.id}>
               <button type="button" onClick={() => escolher(r)} disabled={!!aplicando} className="resultado-busca">
-                {r.capaUrl ? <img src={r.capaUrl.replace("-L.jpg", "-S.jpg")} alt="" loading="lazy" /> : <span className="sem-capa">📚</span>}
+                {r.capaUrl ? <img src={r.capaUrl.replace("-L.jpg", "-S.jpg")} alt="" referrerPolicy="no-referrer" loading="lazy" /> : <span className="sem-capa">📚</span>}
                 <span style={{ minWidth: 0, textAlign: "left" }}>
                   <span style={{ display: "block", fontWeight: 650, fontSize: 14 }}>{r.titulo}</span>
                   <span className="muted" style={{ display: "block", fontSize: 12 }}>{[r.autor, r.ano, r.paginas && `${r.paginas} págs`].filter(Boolean).join(" · ")}</span>

@@ -1,4 +1,6 @@
-/** Busca de livros no Open Library (gratuito, sem chave, com CORS). */
+/** Busca de livros no Open Library e no Google Books (gratuitos, sem chave, com CORS). */
+import { buscarNoGoogle } from "./googleBooks";
+
 export interface ResultadoBusca {
   id: string;          // chave da obra, ex.: "/works/OL82563W"
   titulo: string;
@@ -8,6 +10,9 @@ export interface ResultadoBusca {
   capaUrl?: string;
   genero?: string;
   assuntos: string[];
+  /** Sinopse, quando a fonte já a entrega (Google Books). */
+  sinopse?: string;
+  fonte?: "openlibrary" | "google";
 }
 
 const BASE = "https://openlibrary.org";
@@ -46,6 +51,7 @@ export function normalizarDoc(d: Doc): ResultadoBusca | null {
     capaUrl: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : undefined,
     genero: mapearGenero(assuntos),
     assuntos,
+    fonte: "openlibrary",
   };
 }
 
@@ -60,12 +66,38 @@ async function pegarJson(url: string, sinal?: AbortSignal) {
   } finally { clearTimeout(t); }
 }
 
-export async function buscarLivros(consulta: string, sinal?: AbortSignal): Promise<ResultadoBusca[]> {
-  const q = consulta.trim();
-  if (q.length < 2) return [];
+async function buscarNoOpenLibrary(q: string, sinal?: AbortSignal): Promise<ResultadoBusca[]> {
   const campos = "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,subject";
   const j = await pegarJson(`${BASE}/search.json?q=${encodeURIComponent(q)}&limit=8&fields=${campos}`, sinal);
   return ((j.docs ?? []) as Doc[]).map(normalizarDoc).filter((x): x is ResultadoBusca => !!x);
+}
+
+const chave = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const mesmoTitulo = (a: string, b: string) => { const x = chave(a), y = chave(b); return !!x && !!y && (x === y || (Math.min(x.length, y.length) >= 5 && (x.startsWith(y) || y.startsWith(x)))); };
+const mesmoAutor = (a?: string, b?: string) => { if (!a || !b) return true; const x = chave(a).split(" ").pop(), y = chave(b).split(" ").pop(); return !!x && x === y; };
+
+/** O que falta no resultado do Open Library é completado com o do Google Books (e vice-versa). */
+export function mesclar(ol: ResultadoBusca[], g: ResultadoBusca[]): ResultadoBusca[] {
+  const usados = new Set<string>();
+  const juntos = ol.map(o => {
+    const par = g.find(x => !usados.has(x.id) && mesmoTitulo(o.titulo, x.titulo) && mesmoAutor(o.autor, x.autor));
+    if (!par) return o;
+    usados.add(par.id);
+    return { ...o, autor: o.autor ?? par.autor, ano: o.ano ?? par.ano, paginas: o.paginas ?? par.paginas, capaUrl: o.capaUrl ?? par.capaUrl, genero: o.genero ?? par.genero, sinopse: o.sinopse ?? par.sinopse };
+  });
+  return [...juntos, ...g.filter(x => !usados.has(x.id))].slice(0, 10);
+}
+
+/**
+ * Procura nas duas fontes ao mesmo tempo. Se uma falhar (sem rede, limite de uso), usa só a outra;
+ * só dá erro quando as duas falham.
+ */
+export async function buscarLivros(consulta: string | { titulo: string; autor?: string }, sinal?: AbortSignal): Promise<ResultadoBusca[]> {
+  const q = typeof consulta === "string" ? consulta.trim() : `${consulta.titulo} ${consulta.autor ?? ""}`.trim();
+  if (q.length < 2) return [];
+  const [a, b] = await Promise.allSettled([buscarNoOpenLibrary(q, sinal), buscarNoGoogle(consulta, sinal)]);
+  if (a.status === "rejected" && b.status === "rejected") throw a.reason;
+  return mesclar(a.status === "fulfilled" ? a.value : [], b.status === "fulfilled" ? b.value : []);
 }
 
 /** Sinopse da obra (campo opcional; pode vir como texto ou {value}). */

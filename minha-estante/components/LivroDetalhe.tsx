@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Check, Clock, Pencil, Share2, Heart, Trash2, X } from "lucide-react";
+import { BookOpen, Check, Clock, Loader2, Pencil, Share2, Heart, Trash2, Wand2, X } from "lucide-react";
 import type { Colecao, Frase, Livro, Status } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { diasDeLeitura, fmtNota, formatarData, unidade } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/li
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
 import { Carimbo } from "./Carimbo";
+import { completarLivro, precisaCompletar } from "@/lib/completar";
 import SelosEspeciais from "./SelosDoLivro";
 import { ClimaRitmo, ParouNaPagina, Releituras } from "./DetalhesDaLeitura";
 import { LinhaDoTempo, Selos } from "./DiarioLivro";
@@ -26,6 +27,8 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
   const dias = l.status === "lido" ? diasDeLeitura(l.dataInicio, l.dataFim) : null;
   const citacoes = frases.filter(f => f.livro.trim().toLowerCase() === l.titulo.trim().toLowerCase());
   const cor = corDoLivro(l.titulo, l.genero);
+  const [buscando, setBuscando] = useState(false);
+  const [aviso, setAviso] = useState("");
 
   async function status(s: Status) {
     if (s === l.status) return;
@@ -62,6 +65,18 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
             </div>
           </div>
         </div>
+
+        {(precisaCompletar(l) || aviso) && (
+          <div style={{ marginBottom: 20 }}>
+            {precisaCompletar(l) && <button className="btn btn-sm" disabled={buscando} onClick={async () => {
+              setBuscando(true); setAviso("");
+              const r = await completarLivro(l);
+              setAviso(r.falhou ? "As fontes de livros estão fora do ar agora. Tente de novo daqui a pouco." : r.campos.length ? `Completei: ${r.campos.join(", ")}.` : "Não achei mais dados para este livro.");
+              setBuscando(false);
+            }}>{buscando ? <Loader2 size={14} className="girar" /> : <Wand2 size={14} />} Completar dados</button>}
+            {aviso && <span role="status" aria-live="polite" className="muted" style={{ marginLeft: precisaCompletar(l) ? 10 : 0, fontSize: 13, fontWeight: 600 }}>{aviso}</span>}
+          </div>
+        )}
 
         {l.tags && l.tags.length > 0 && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>{l.tags.map(t => <span key={t} className="tag">#{t}</span>)}</div>}
 

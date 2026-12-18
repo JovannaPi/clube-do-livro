@@ -19,6 +19,7 @@ const seed = {
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const CORS = { 'access-control-allow-origin': '*' };
 async function mockOL(page, modo = 'ok') {
+  await page.route('**/www.googleapis.com/books/**', r => r.fulfill({ status: 503, headers: CORS, body: '{}' }));
   await page.route('**/openlibrary.org/search.json*', r => {
     if (modo === 'erro') return r.fulfill({ status: 503, headers: CORS, body: '{}' });
     const q = new URL(r.request().url()).searchParams.get('q');

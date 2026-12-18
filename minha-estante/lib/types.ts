@@ -32,6 +32,8 @@ export interface Livro {
   ritmo?: Ritmo;
   /** Datas (AAAA-MM-DD) em que o livro foi lido de novo, sem duplicar o título. */
   releituras?: string[];
+  /** Última vez que se procurou capa/autor/sinopse deste livro nas fontes online (evita repetir a busca em lote). */
+  buscouDadosEm?: string;
   /** Livro lido que não deve contar no desafio do mês nem na meta do ano. */
   foraDoDesafio?: boolean;
   criadoEm?: string;
