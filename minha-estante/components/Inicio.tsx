@@ -108,7 +108,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
                   <div style={{ fontWeight: 650, fontSize: 15, lineHeight: 1.25 }}>{l.titulo}</div>
                   <div className="muted" style={{ fontSize: 12, margin: "4px 0 12px" }}>{l.autor}</div>
                   {l.paginas ? <><div className="progress-line"><i style={{ width: `${Math.min(100, Math.round(((l.paginasLidas ?? 0) / l.paginas) * 100))}%` }} /></div>
-                    <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>{l.paginasLidas ?? 0} / {l.paginas} {unidade(l)}</div></> : null}
+                    <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{l.paginasLidas ?? 0} / {l.paginas} {unidade(l)}</div></> : null}
                 </div>
               </button>
             ))}
