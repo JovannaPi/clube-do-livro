@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Dices, Search, Plus, LayoutGrid, List, Library, Heart, X } from "lucide-react";
+import { Dices, Search, Plus, LayoutGrid, List, Library, Heart, X, Check } from "lucide-react";
 import type { Colecao, Livro, Status } from "@/lib/types";
 import { corDoLivro, hash } from "@/lib/theme";
 import { normalizar } from "@/lib/utils";
-import { useCabem } from "@/lib/hooks";
+import { useLargura } from "@/lib/hooks";
+import { Carimbo } from "./Carimbo";
+import { useCorDaCapa } from "@/lib/corCapa";
+import { SeloDeCapa, useSelosPorLivro } from "./SelosDoLivro";
 import Capa from "./Capa";
 import { Divisor, Gato } from "./Ilustracoes";
 import Sorteio from "./Sorteio";
@@ -23,12 +26,29 @@ const FILTROS: { id: Filtro; label: string }[] = [
 ];
 const STATUS_LABEL: Record<Status, string> = { lendo: "Lendo", quero_ler: "Quero ler", lido: "Lido" };
 
+/** Uma lombada: a cor vem da capa (imagem) ou, sem imagem, do tema do livro. */
+function Lombada({ l, i, largura, altura, fonte, onAbrir }: { l: Livro; i: number; largura: number; altura: number; fonte: string; onAbrir: (id: string) => void }) {
+  const daCapa = useCorDaCapa(l.capaUrl);
+  const cor = daCapa ?? corDoLivro(l.titulo, l.genero);
+  return (
+    <span className="spine-wrap reveal" style={{ "--i": i } as React.CSSProperties}>
+      <span className="spine-tip">{l.titulo}</span>
+      <button className={`spine sp-${fonte}`} aria-label={l.titulo} data-cor-capa={daCapa ? "sim" : "tema"} onClick={() => onAbrir(l.id)}
+        style={{ width: largura, height: altura, background: `linear-gradient(90deg, ${cor}, color-mix(in srgb, ${cor} 70%, #000))` }}>
+        {l.favorito && <span className="spine-fav">💜</span>}
+        <span className="spine-title">{l.titulo}</span>
+      </button>
+    </span>
+  );
+}
+
 export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros: Livro[]; colecoes: Colecao[]; onAbrir: (id: string) => void; onNovo: () => void }) {
   const [sorteio, setSorteio] = useState(false);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [ordem, setOrdem] = useState<Ordem>("titulo");
   const [busca, setBusca] = useState("");
   const [visao, setVisao] = useState<Visao>("lombadas");
+  const selosPorLivro = useSelosPorLivro(livros);
   const [genero, setGenero] = useState<string | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [serie, setSerie] = useState<string | null>(null);
@@ -146,8 +166,9 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
               <button key={l.id} className="capa-item reveal" style={{ "--i": i } as React.CSSProperties} onClick={() => onAbrir(l.id)} aria-label={l.titulo}>
                 <Capa livro={l}>
                   {l.favorito && <span className="capa-badge" aria-label="Favorito"><Heart size={13} fill="currentColor" /></span>}
-                  {l.status !== "lido" && l.favorito && <span className="carimbo carimbo-fav" aria-hidden>♥<small>FAVORITO</small></span>}
-                  {l.status === "lido" && <span className="carimbo" aria-hidden>LIDO{l.dataFim ? <small>{new Date(l.dataFim + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")}</small> : null}</span>}
+                  {l.status !== "lido" && l.favorito && <span className="carimbo" aria-hidden><Carimbo s={{ curto: "FAVORITO", cor: "#d9577a", Icone: Heart, forma: "anel", data: "fav" }} tamanho={100} forte /></span>}
+                  {l.status === "lido" && <SeloDeCapa selos={selosPorLivro.get(l.id) ?? []} />}
+                  {l.status === "lido" && <span className="carimbo" aria-hidden><Carimbo s={{ curto: "LIDO", cor: "#c0392b", Icone: Check, forma: "festonado", data: l.dataFim || "lido" }} tamanho={100} semData forte /></span>}
                   {l.status === "lendo" && <span className="marcador" aria-hidden>{l.paginas ? `${Math.min(100, Math.round(((l.paginasLidas ?? 0) / l.paginas) * 100))}%` : ""}</span>}
                   {l.status === "lendo" && l.paginas ? <span className="mini-progress"><i style={{ width: `${Math.min(100, ((l.paginasLidas ?? 0) / l.paginas) * 100)}%` }} /></span> : null}
                 </Capa>
@@ -220,30 +241,33 @@ function Vazio({ titulo, texto, acao }: { titulo: string; texto: string; acao: R
 
 /** Lombadas em prateleiras de madeira. Dimensões derivam das páginas e do título. */
 function Prateleira({ livros, onAbrir }: { livros: Livro[]; onAbrir: (id: string) => void }) {
-  const [ref, porLinha] = useCabem(46);
-  const linhas: Livro[][] = [];
-  for (let i = 0; i < livros.length; i += porLinha) linhas.push(livros.slice(i, i + porLinha));
+  const [ref, largTotal] = useLargura();
+  const GAP = 3, MARGEM = 28; // espaço entre lombadas e folga lateral (padding da fileira)
+  const itens = livros.map(l => {
+    const h = hash(l.titulo);
+    const largura = Math.round(Math.min(58, Math.max(34, l.paginas ? 26 + l.paginas / (l.tipoProgresso === "capitulos" ? 6 : 14) : 36 + (h % 14))));
+    const altura = Math.round(Math.min(236, Math.max(150, (l.tipoProgresso === "capitulos" ? 150 : 140) + (l.paginas ?? 200) / (l.tipoProgresso === "capitulos" ? 4 : 7) + (h % 18))));
+    return { l, h, largura, altura };
+  });
+  // empacota cada prateleira pela largura real das lombadas, sem deixar nenhuma passar da madeira
+  const util = Math.max(140, (largTotal || 600) - MARGEM);
+  const linhas: typeof itens[] = [];
+  let atual: typeof itens = [], usado = 0;
+  for (const it of itens) {
+    const ocupa = it.largura + GAP;
+    if (atual.length && usado + ocupa > util + GAP) { linhas.push(atual); atual = []; usado = 0; }
+    atual.push(it); usado += ocupa;
+  }
+  if (atual.length) linhas.push(atual);
+  let n = 0;
   return (
     <div className="shelf" ref={ref}>
       {linhas.map((linha, r) => (
         <div key={r}>
           <div className="shelf-row">
-            {linha.map((l, i) => {
-              const h = hash(l.titulo);
-              const largura = Math.round(Math.min(58, Math.max(34, l.paginas ? 26 + l.paginas / (l.tipoProgresso === "capitulos" ? 6 : 14) : 36 + (h % 14))));
-              const altura = Math.round(Math.min(236, Math.max(150, (l.tipoProgresso === "capitulos" ? 150 : 140) + (l.paginas ?? 200) / (l.tipoProgresso === "capitulos" ? 4 : 7) + (h % 18))));
-              const cor = corDoLivro(l.titulo, l.genero);
-              return (
-                <span key={l.id} className="spine-wrap reveal" style={{ "--i": r * porLinha + i } as React.CSSProperties}>
-                  <span className="spine-tip">{l.titulo}</span>
-                  <button className={`spine sp-${["hand", "serif", "caps"][h % 3]}`} aria-label={l.titulo} onClick={() => onAbrir(l.id)}
-                    style={{ width: largura, height: altura, background: `linear-gradient(90deg, ${cor}, color-mix(in srgb, ${cor} 70%, #000))` }}>
-                    {l.favorito && <span className="spine-fav">💜</span>}
-                    <span className="spine-title">{l.titulo}</span>
-                  </button>
-                </span>
-              );
-            })}
+            {linha.map(({ l, h, largura, altura }) => (
+              <Lombada key={l.id} l={l} i={n++} largura={largura} altura={altura} fonte={["hand", "serif", "caps"][h % 3]} onAbrir={onAbrir} />
+            ))}
           </div>
           <div className="shelf-plank" />
         </div>

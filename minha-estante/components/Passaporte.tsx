@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
+import { Award, BookOpen, Clock, Flame, Infinity as Infinito, Library, Mountain, Quote, Star, Trophy, type LucideIcon } from "lucide-react";
+import { Carimbo, type Forma } from "./Carimbo";
 import type { Frase, Livro, Meta } from "@/lib/types";
 import { anoConclusao, diasDeLeituraRegistrados, formatarData, isoLocal, minutosTotais } from "@/lib/utils";
 
-type Selo = { id: string; nome: string; dica: string; cor: string; icone: string; data?: string | null };
+type Selo = { id: string; nome: string; curto: string; dica: string; cor: string; Icone: LucideIcon; forma: Forma; data?: string | null };
 
 /** Dia em que uma sequência de `n` dias seguidos foi completada pela primeira vez. */
 function diaDaMaratona(dias: Set<string>, n: number): string | null {
@@ -37,16 +39,16 @@ export default function Passaporte({ livros, frases, meta, ano }: { livros: Livr
     const metaBatida = meta.ano === ano && meta.meta > 0 ? enesima(datasLidos, meta.meta) : null;
     const horas = minutosTotais(livros, ano);
     return [
-      { id: "primeiro", nome: "Primeiro do ano", dica: `Termine o primeiro livro de ${ano}`, cor: "#c4476a", icone: "①", data: enesima(datasLidos, 1) },
-      { id: "cinco", nome: "Cinco na estante", dica: "Termine 5 livros no ano", cor: "#2f8f67", icone: "5", data: enesima(datasLidos, 5) },
-      { id: "dez", nome: "Dezena", dica: "Termine 10 livros no ano", cor: "#5b8fd6", icone: "10", data: enesima(datasLidos, 10) },
-      { id: "maratona", nome: "Maratona de 7 dias", dica: "Leia 7 dias seguidos", cor: "#d9822b", icone: "7d", data: diaDaMaratona(dias, 7) },
-      { id: "tijolao", nome: "Tijolão", dica: "Termine um livro de 500+ páginas", cor: "#8e5bd6", icone: "500", data: grosso?.dataFim ?? null },
-      { id: "citacoes", nome: "Colecionadora de frases", dica: "Guarde 5 citações no ano", cor: "#b0802f", icone: "❝", data: enesima(frasesAno.map(f => f.criadoEm.slice(0, 10)), 5) },
-      { id: "dez10", nome: "Nota dez", dica: "Dê nota 10 a um livro", cor: "#d9577a", icone: "10★", data: dezNotas.sort()[0] ?? null },
-      { id: "serie", nome: "Série completa", dica: "Leia todos os volumes de uma série", cor: "#3a8fa3", icone: "∞", data: serieCompleta },
-      { id: "horas", nome: "Dez horas de leitura", dica: "Some 10 horas no cronômetro", cor: "#6b8e23", icone: "10h", data: horas >= 600 ? (livros.flatMap(l => (l.registros ?? []).filter(r => r.minutos).map(r => r.data)).sort().pop() ?? null) : null },
-      { id: "meta", nome: "Meta do ano batida", dica: meta.ano === ano ? `Chegue a ${meta.meta} livros em ${ano}` : "Defina uma meta para o ano", cor: "#c0392b", icone: "★", data: metaBatida },
+      { id: "primeiro", nome: "Primeiro do ano", curto: "PRIMEIRO DO ANO", Icone: BookOpen, forma: "festonado", dica: `Termine o primeiro livro de ${ano}`, cor: "#c4476a", data: enesima(datasLidos, 1) },
+      { id: "cinco", nome: "Cinco na estante", curto: "CINCO NA ESTANTE", Icone: Library, forma: "anel", dica: "Termine 5 livros no ano", cor: "#2f8f67", data: enesima(datasLidos, 5) },
+      { id: "dez", nome: "Dezena", curto: "DEZENA", Icone: Trophy, forma: "festonado", dica: "Termine 10 livros no ano", cor: "#5b8fd6", data: enesima(datasLidos, 10) },
+      { id: "maratona", nome: "Maratona de 7 dias", curto: "7 DIAS SEGUIDOS", Icone: Flame, forma: "pontilhado", dica: "Leia 7 dias seguidos", cor: "#d9822b", data: diaDaMaratona(dias, 7) },
+      { id: "tijolao", nome: "Tijolão", curto: "TIJOLÃO", Icone: Mountain, forma: "postal", dica: "Termine um livro de 500+ páginas", cor: "#8e5bd6", data: grosso?.dataFim ?? null },
+      { id: "citacoes", nome: "Colecionadora de frases", curto: "COLECIONADORA", Icone: Quote, forma: "anel", dica: "Guarde 5 citações no ano", cor: "#b0802f", data: enesima(frasesAno.map(f => f.criadoEm.slice(0, 10)), 5) },
+      { id: "dez10", nome: "Nota dez", curto: "NOTA DEZ", Icone: Star, forma: "pontilhado", dica: "Dê nota 10 a um livro", cor: "#d9577a", data: dezNotas.sort()[0] ?? null },
+      { id: "serie", nome: "Série completa", curto: "SÉRIE COMPLETA", Icone: Infinito, forma: "postal", dica: "Leia todos os volumes de uma série", cor: "#3a8fa3", data: serieCompleta },
+      { id: "horas", nome: "Dez horas de leitura", curto: "10 HORAS", Icone: Clock, forma: "anel", dica: "Some 10 horas no cronômetro", cor: "#6b8e23", data: horas >= 600 ? (livros.flatMap(l => (l.registros ?? []).filter(r => r.minutos).map(r => r.data)).sort().pop() ?? null) : null },
+      { id: "meta", nome: "Meta do ano batida", curto: "META BATIDA", Icone: Award, forma: "festonado", dica: meta.ano === ano ? `Chegue a ${meta.meta} livros em ${ano}` : "Defina uma meta para o ano", cor: "#c0392b", data: metaBatida },
     ];
   }, [livros, frases, meta, ano]);
 
@@ -58,7 +60,7 @@ export default function Passaporte({ livros, frases, meta, ano }: { livros: Livr
       <ul className="carimbos">
         {selos.map((s, i) => (
           <li key={s.id} className="carimbo-item" data-ganho={!!s.data} style={{ "--c": s.cor, "--rot": `${[-7, 5, -3, 8, -5, 3][i % 6]}deg` } as React.CSSProperties} aria-label={s.data ? `${s.nome}, conquistado em ${formatarData(s.data)}` : `${s.nome}, ainda não conquistado`}>
-            <span className="selo-redondo" aria-hidden><b>{s.icone}</b>{s.data && <small>{new Date(s.data + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "2-digit" }).replace(/\./g, "").toUpperCase()}</small>}</span>
+            <span className="selo-redondo" aria-hidden><Carimbo s={s} /></span>
             <span className="carimbo-nome">{s.nome}</span>
             <span className="carimbo-dica">{s.data ? formatarData(s.data) : s.dica}</span>
           </li>

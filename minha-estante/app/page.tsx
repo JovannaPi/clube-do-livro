@@ -18,6 +18,7 @@ import LivroDetalhe from "@/components/LivroDetalhe";
 import LivroForm from "@/components/LivroForm";
 import Celebracao from "@/components/Celebracao";
 import ModoLeitura from "@/components/ModoLeitura";
+import { TintaDefs } from "@/components/Carimbo";
 import PWA from "@/components/PWA";
 import { GatoCabeca, HumorGato } from "@/components/Ilustracoes";
 
@@ -75,6 +76,7 @@ export default function MinhaEstante() {
 
   return (
     <HumorGato.Provider value={humorDoGato(lista)}>
+      <TintaDefs />
       <header className="topbar">
         <div className="container topbar-inner">
           <div className="brand">

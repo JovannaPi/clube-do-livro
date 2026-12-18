@@ -67,3 +67,18 @@ export function useCabem(itemW: number) {
   }, [itemW]);
   return [ref, n] as const;
 }
+
+/** Largura útil (px) de um elemento, atualizada ao redimensionar. */
+export function useLargura() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setW(el.clientWidth);
+    const ro = new ResizeObserver(([e]) => setW(Math.floor(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}

@@ -4,9 +4,20 @@ import { useMemo, useState } from "react";
 import { Share2 } from "lucide-react";
 import type { Livro } from "@/lib/types";
 import { corDoLivro, hash, padraoDoLivro, trama } from "@/lib/theme";
+import { useCorDaCapa } from "@/lib/corCapa";
 import { resumoDoAno } from "@/lib/utils";
 import { estanteDoAnoImagem } from "@/lib/imagens";
 import ImagemDialog from "./ImagemDialog";
+
+function LombadaAno({ l, largura, altura, onAbrir }: { l: Livro; largura: number; altura: number; onAbrir?: (id: string) => void }) {
+  const cor = useCorDaCapa(l.capaUrl) ?? corDoLivro(l.titulo, l.genero);
+  return (
+    <button className="spine" aria-label={l.titulo} title={`${l.titulo}${l.nota ? ` · ${l.nota}/10` : ""}`} onClick={() => onAbrir?.(l.id)}
+      style={{ width: largura, height: altura, backgroundColor: cor, "--trama": `url("${trama(padraoDoLivro(l.titulo, l.genero))}")` } as React.CSSProperties}>
+      <span className="spine-title" style={{ fontSize: 13 }}>{l.titulo}</span>
+    </button>
+  );
+}
 
 /** Uma prateleira com uma lombada para cada livro lido no ano. */
 export default function EstanteDoAno({ livros, ano, onAbrir }: { livros: Livro[]; ano: number; onAbrir?: (id: string) => void }) {
@@ -28,12 +39,7 @@ export default function EstanteDoAno({ livros, ano, onAbrir }: { livros: Livro[]
               const h = hash(l.titulo);
               const largura = Math.round(Math.min(40, Math.max(22, 18 + (l.paginas ?? 200) / 18)));
               const altura = Math.round(100 + ((l.paginas ?? 200) % 60) + (h % 14));
-              return (
-                <button key={l.id} className="spine" aria-label={l.titulo} title={`${l.titulo}${l.nota ? ` · ${l.nota}/10` : ""}`} onClick={() => onAbrir?.(l.id)}
-                  style={{ width: largura, height: altura, backgroundColor: corDoLivro(l.titulo, l.genero), "--trama": `url("${trama(padraoDoLivro(l.titulo, l.genero))}")` } as React.CSSProperties}>
-                  <span className="spine-title" style={{ fontSize: 13 }}>{l.titulo}</span>
-                </button>
-              );
+              return <LombadaAno key={l.id} l={l} largura={largura} altura={altura} onAbrir={onAbrir} />;
             })}
           </div>
           <div className="shelf-plank" style={{ marginBottom: 18 }} />
