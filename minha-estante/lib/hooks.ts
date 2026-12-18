@@ -54,20 +54,6 @@ export function useTilt(max = 8) {
   return props;
 }
 
-/** Quantos itens de largura `itemW` cabem no elemento observado. */
-export function useCabem(itemW: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [n, setN] = useState(12);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setN(Math.max(3, Math.floor(e.contentRect.width / itemW))));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [itemW]);
-  return [ref, n] as const;
-}
-
 /** Largura útil (px) de um elemento, atualizada ao redimensionar. */
 export function useLargura() {
   const ref = useRef<HTMLDivElement>(null);

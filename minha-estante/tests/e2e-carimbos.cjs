@@ -1,4 +1,4 @@
-// Passaporte literário, carimbo redondo nas capas e lombadas com tipografias alternadas.
+// Carimbo redondo nas capas e lombadas com tipografias alternadas.
 const { chromium } = require('playwright');
 const BASE = process.env.BASE_URL || 'http://localhost:3111';
 const OUT = process.env.SHOTS_DIR || '/tmp/';
@@ -31,12 +31,7 @@ let f = 0; const ok = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + ' · ' + n
   ok('Detalhe do Demorou: Leitura demorada', await p.getByRole('list', { name: 'Carimbos especiais deste livro' }).getByText('Leitura demorada', { exact: true }).isVisible());
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Estatísticas' }).first().click(); await p.waitForTimeout(700);
-  const pass = p.getByRole('region', { name: 'Passaporte literário' });
-  ok('Passaporte visível', await pass.isVisible());
-  ok('Mostra 3 de 10 (primeiro, tijolão, nota dez)', await pass.getByText(/3 de 10 carimbos/).isVisible());
-  ok('Carimbo "Tijolão" ganho com data', /conquistado em/.test(await pass.getByLabel(/^Tijolão/).getAttribute('aria-label')));
-  ok('Maratona ainda bloqueada', /ainda não conquistado/.test(await pass.getByLabel(/^Maratona/).getAttribute('aria-label')));
-  await pass.scrollIntoViewIfNeeded(); await p.screenshot({ path: OUT + 'passaporte.png' });
+  ok('Estatísticas sem Passaporte', await p.getByText('Passaporte literário').count() === 0);
   ok('Sem erros de página', erros.length === 0);
   await b.close(); console.log(f ? `${f} falha(s)` : 'tudo certo'); process.exit(f ? 1 : 0);
 })();
