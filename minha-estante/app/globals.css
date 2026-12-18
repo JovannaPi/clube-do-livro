@@ -679,3 +679,12 @@ body {
 .seg button[aria-pressed="true"]:nth-child(4) { background: var(--w-lav); transform: rotate(-.6deg); }
 .notas button.meia { background: linear-gradient(90deg, var(--w-sun) 50%, transparent 50%); border: 2px solid var(--ink); color: var(--ink); }
 @media (max-width: 520px) { .seg button { font-size: 12.5px; padding: 9px 2px; } }
+
+/* celular: alvos de toque maiores e status sem texto cortado */
+.stack-dots { gap: 18px; }
+.stack-dots button { position: relative; }
+.stack-dots button::after { content: ""; position: absolute; inset: -15px; }
+@media (max-width: 520px) {
+  .seg { grid-template-columns: repeat(2, 1fr); }
+  .seg button { font-size: 14px; padding: 11px 4px; }
+}

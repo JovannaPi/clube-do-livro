@@ -91,7 +91,7 @@ export default function MinhaEstante() {
               <button key={id} onClick={() => irPara(id)} aria-current={tab === id ? "page" : undefined}><Icon size={16} />{label}</button>
             ))}
           </nav>
-          <img className="exlibris" src="/ex-libris.webp" alt="Ex-libris: Minha Biblioteca, Jovanna Pinheiro" width={64} height={64} />
+          <img className="exlibris" src="/ex-libris-pequeno.webp" alt="Ex-libris: Minha Biblioteca, Jovanna Pinheiro" width={64} height={64} loading="lazy" decoding="async" />
           <button className="icon-btn" onClick={alternarTema} aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
         </div>
       </header>

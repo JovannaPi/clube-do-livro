@@ -4,7 +4,7 @@ import "./globals.css";
 
 const hand = Caveat({ subsets: ["latin"], variable: "--f-hand", weight: ["500", "700"] });
 const sans = Nunito({ subsets: ["latin"], variable: "--f-sans" });
-const serif = Lora({ subsets: ["latin"], variable: "--f-serif", style: ["normal", "italic"] });
+const serif = Lora({ subsets: ["latin"], variable: "--f-serif", style: ["normal", "italic"], preload: false });
 
 export const metadata: Metadata = {
   title: "Minha Estante",
