@@ -65,19 +65,30 @@ export function comRegistro(l: Livro, novoValor: number): Partial<Livro> {
 
 /** Previsão de término a partir do ritmo dos últimos 14 dias de registro. */
 export function previsaoTermino(l: Livro): { dias: number; data: Date } | null {
-  if (!l.paginas || l.paginasLidas == null || !l.registros?.length) return null;
-  const corte = new Date(); corte.setDate(corte.getDate() - 13);
-  const desde = isoLocal(corte);
-  const recentes = l.registros.filter(r => r.data >= desde);
-  const total = recentes.reduce((s, r) => s + r.paginas, 0);
-  if (!total) return null;
-  const ritmo = total / 14;
+  if (!l.paginas || l.paginasLidas == null) return null;
   const falta = l.paginas - l.paginasLidas;
   if (falta <= 0) return null;
+  const hojeIso = isoLocal();
+  const diasEntre = (de: string) => Math.max(1, Math.round((new Date(hojeIso + "T12:00:00").getTime() - new Date(de + "T12:00:00").getTime()) / 86400000) + 1);
+  let ritmo = 0;
+  const corte = new Date(); corte.setDate(corte.getDate() - 13);
+  const recentes = (l.registros ?? []).filter(r => r.data >= isoLocal(corte) && r.paginas > 0);
+  if (recentes.length) {
+    // dias contados desde a primeira leitura da janela (até 14), para não diluir o ritmo de quem começou há pouco
+    const primeiro = recentes.reduce((m, r) => (r.data < m ? r.data : m), recentes[0].data);
+    ritmo = recentes.reduce((s, r) => s + r.paginas, 0) / Math.min(14, diasEntre(primeiro));
+  } else if (l.doClube && l.dataInicio && l.paginasLidas > 0) {
+    // livro do clube não tem páginas por dia: usa o que já avançou desde que começou
+    ritmo = l.paginasLidas / Math.min(60, diasEntre(l.dataInicio));
+  }
+  if (!ritmo) return null;
   const dias = Math.ceil(falta / ritmo);
   const data = new Date(); data.setDate(data.getDate() + dias);
   return { dias, data };
 }
+
+/** Data da última leitura registrada (ou do início); usada para destacar o livro mais recente. */
+export const ultimaLeitura = (l: Livro) => (l.registros ?? []).reduce((m, r) => (r.data > m ? r.data : m), l.dataInicio ?? "");
 
 /** Dias (AAAA-MM-DD) com alguma leitura registrada, em qualquer livro. */
 export function diasDeLeituraRegistrados(livros: Livro[]): Set<string> {
