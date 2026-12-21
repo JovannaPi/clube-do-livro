@@ -2,7 +2,7 @@ import { initializeApp, getApps } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type Auth } from "firebase/auth";
 import { collection, getFirestore, onSnapshot, type Unsubscribe } from "firebase/firestore";
 import type { Livro } from "./types";
-import { livroDoClubeParaEstante, type LivroDoClube } from "./clubeMapa";
+import { capituloFeito, livroDoClubeParaEstante, type LivroDoClube } from "./clubeMapa";
 
 /**
  * Ligação SOMENTE LEITURA com o clube do livro do calendário (outro projeto Firebase,
@@ -44,10 +44,7 @@ export function ouvirClube(cb: (e: EstadoClube) => void): () => void {
       lendo.forEach(id => {
         if (capsUnsub.has(id)) return;
         capsUnsub.set(id, onSnapshot(collection(db, "livros", id, "capitulos"), cs => {
-          caps.set(id, cs.docs.filter(c => {
-            const e = (c.data() as { entradas?: Record<string, { teoriaEnviada?: boolean; impressao?: string; frase?: string; emocoes?: string[] }> }).entradas?.[user.uid];
-            return !!e && !!(e.teoriaEnviada || e.impressao || e.frase || e.emocoes?.length);
-          }).length);
+          caps.set(id, cs.docs.filter(c => capituloFeito(c.data() as Record<string, unknown>, user.uid)).length);
           emitir();
         }, () => {}));
       });
