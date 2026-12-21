@@ -81,8 +81,8 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
       {retro && <Retrospectiva livros={livros} frases={frases} ano={ano} onFechar={() => setRetro(false)} onAbrir={onAbrir} />}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 18 }}>
-        <section className="card reveal" style={{ padding: 28, display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
-          <div style={{ position: "relative", width: 160, height: 160 }}>
+        <section className="card reveal meta-card" style={{ padding: 28, display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
+          <div className="meta-anel" style={{ position: "relative", width: 160, height: 160 }}>
             <svg width="160" height="160" viewBox="0 0 160 160" className="donut" aria-hidden>
               <circle className="bg" cx="80" cy="80" r={R} strokeWidth="12" />
               <circle className="hl" cx="80" cy="80" r={R} strokeWidth="18" strokeDasharray={C} strokeDashoffset={C * (1 - (metaAno ? pct / 100 : 0))} />
@@ -92,7 +92,7 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
               <div><div className="display" style={{ fontSize: 44, lineHeight: 1 }}>{nLidos}</div><div className="muted" style={{ fontSize: 12, fontWeight: 700 }}>{metaAno ? `de ${metaAno}` : "livros"}</div></div>
             </div>
           </div>
-          <div style={{ flex: 1, minWidth: 180 }}>
+          <div className="meta-texto" style={{ flex: 1, minWidth: 180 }}>
             <div className="eyebrow">Meta de {ano}</div>
             {metaAno ? (
               <>

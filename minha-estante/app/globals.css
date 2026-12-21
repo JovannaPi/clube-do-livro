@@ -704,3 +704,30 @@ body {
   .toggle-tam { min-height: 44px; min-width: 44px; justify-content: center; }
 }
 .toggle-tam { background: none; border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; padding: 0 4px; }
+
+/* ===== Celular: o que importa aparece sem rolar ===== */
+@media (max-width: 600px) {
+  /* Início: capa menor ao lado do saudação; título e "Ler agora" na primeira tela */
+  .hero { gap: 10px; }
+  .hero-stage { padding: 6px 0 0; }
+  .hero-cover { width: min(104px, 28vw); padding: 6px 6px 10px; }
+  .hero .h1 { font-size: 34px; margin-top: 8px !important; }
+  .hero .eyebrow { font-size: 15px; }
+  .hero p.muted { margin-bottom: 10px !important; }
+  .hero-cover::before { width: 56px; height: 16px; margin-left: -28px; top: -8px; }
+
+  /* Estante: título pequeno, ações numa linha, "Completar dados" discreto */
+  .estante-cab { flex-direction: column; align-items: stretch !important; gap: 10px; margin-bottom: 14px !important; }
+  .estante-cab .eyebrow, .estante-cab svg.divisor, .estante-cab > div:first-child > :not(.eyebrow):not(h1) { display: none; }
+  .estante-cab .h1 { font-size: 34px; margin-top: 0 !important; }
+  .estante-acoes { flex-wrap: wrap; justify-content: stretch !important; }
+  .estante-acoes > .btn { flex: 1 1 0; justify-content: center; }
+  .estante-acoes > :first-child:not(.btn-primary) { order: 3; flex: 1 1 100%; }
+
+  /* Estatísticas: anel menor, ao lado do texto da meta */
+  .meta-card { padding: 18px !important; gap: 14px !important; flex-wrap: nowrap !important; }
+  .meta-anel { width: 118px !important; height: 118px !important; flex: none; }
+  .meta-anel svg { width: 118px; height: 118px; }
+  .meta-anel .display { font-size: 32px !important; }
+  .meta-texto { min-width: 0 !important; }
+}
