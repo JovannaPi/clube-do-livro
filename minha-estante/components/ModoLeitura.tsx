@@ -24,7 +24,8 @@ const fmt = (ms: number) => {
 
 /** Tela de foco para quem está lendo agora: página atual, cronômetro e frase rápida. */
 export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
-  const total = livro.paginas ?? 0;
+  const clube = !!livro.doClube; // livro do clube: aqui só cronômetro e frases; progresso e status ficam no clube
+  const total = clube ? 0 : livro.paginas ?? 0;
   const [pos, setPos] = useState(livro.paginasLidas ?? 0);
   const [inicial] = useState(livro.paginasLidas ?? 0);
   const [salvo, setSalvo] = useState(true);
@@ -137,7 +138,7 @@ export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
             <div className="progress-line" aria-hidden><i style={{ width: `${pct}%` }} /></div>
             <div className="leitura-meta">{pct}% · {salvo ? "salvo" : "salvando…"}{hojePg ? ` · hoje: ${hojePg}` : ""}</div>
           </section>
-        ) : <p className="muted" style={{ fontSize: 14 }}>Este livro não tem total de páginas; use o cronômetro e as frases.</p>}
+        ) : <p className="muted" style={{ fontSize: 14 }}>{clube ? "Livro do clube: o progresso você atualiza no calendário. Aqui conta o seu tempo de leitura." : "Este livro não tem total de páginas; use o cronômetro e as frases."}</p>}
 
         <section className="leitura-crono" aria-label="Cronômetro">
           <div className="leitura-tempo" aria-live="off">{fmt(decorrido)}</div>
@@ -161,7 +162,7 @@ export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
                 </div>
               </div>
             )}
-          <button className="btn btn-sm" onClick={concluir}><Check size={14} /> Terminei o livro</button>
+          {!clube && <button className="btn btn-sm" onClick={concluir}><Check size={14} /> Terminei o livro</button>}
         </div>
       </div>
     </div>

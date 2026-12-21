@@ -8,7 +8,7 @@ import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
 import { removerExemplos } from "@/lib/exemplos";
 import { ouvirClube, type EstadoClube } from "@/lib/clube";
-import { semRepetidos } from "@/lib/clubeMapa";
+import { comExtras, PREFIXO_CLUBE, semRepetidos } from "@/lib/clubeMapa";
 import ConectarClube from "@/components/ConectarClube";
 import { humorDoGato } from "@/lib/utils";
 import Inicio from "@/components/Inicio";
@@ -41,6 +41,7 @@ export default function MinhaEstante() {
   const [frases, setFrases] = useState<Frase[]>([]);
   const [colecoes, setColecoes] = useState<Colecao[]>([]);
   const [meta, setMeta] = useState<Meta>({ ano: new Date().getFullYear(), meta: 12 });
+  const [extrasClube, setExtrasClube] = useState<Record<string, Partial<Livro>>>({});
   const [clube, setClube] = useState<EstadoClube>({ situacao: "carregando", livros: [] });
   const [erro, setErro] = useState("");
   const [abertoId, setAbertoId] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export default function MinhaEstante() {
       onSnapshot(query(collection(db, "estante_livros"), orderBy("titulo")), s => setLivros(s.docs.map(d => ({ id: d.id, ...d.data() } as Livro))), onErr),
       onSnapshot(query(collection(db, "estante_frases"), orderBy("criadoEm", "desc")), s => setFrases(s.docs.map(d => ({ id: d.id, ...d.data() } as Frase))), onErr),
       onSnapshot(query(collection(db, "estante_colecoes"), orderBy("nome")), s => setColecoes(s.docs.map(d => ({ id: d.id, ...d.data() } as Colecao))), onErr),
+      onSnapshot(collection(db, "estante_clube_extras"), s => setExtrasClube(Object.fromEntries(s.docs.map(d => [d.id, d.data() as Partial<Livro>]))), onErr),
       onSnapshot(doc(db, "estante_config", "meta"), s => { if (s.exists()) setMeta(s.data() as Meta); }, onErr),
     ];
     return () => unsubs.forEach(u => u());
@@ -69,7 +71,7 @@ export default function MinhaEstante() {
   useEffect(() => { document.documentElement.classList.toggle("dark", isDark); }, [isDark]);
   const alternarTema = () => setIsDark(d => { localStorage.setItem("estante-tema", d ? "light" : "dark"); return !d; });
 
-  const { unicos: doClube, repetidos } = semRepetidos(clube.livros, livros ?? []);
+  const { unicos: doClube, repetidos } = semRepetidos(clube.livros.map(l => comExtras(l, extrasClube[l.id.slice(PREFIXO_CLUBE.length)])), livros ?? []);
   const lista = livros ? [...livros, ...doClube] : [];
   const aberto = lista.find(l => l.id === abertoId) ?? null;
   const irPara = (t: TabId) => { setTab(t); window.scrollTo({ top: 0 }); };
