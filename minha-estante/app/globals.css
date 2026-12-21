@@ -731,3 +731,29 @@ body {
   .meta-anel .display { font-size: 32px !important; }
   .meta-texto { min-width: 0 !important; }
 }
+
+/* ═════════ Movimento extra (suave; some com "reduzir movimento") ═════════ */
+.btn, .chip, .icon-btn { transition: transform .15s var(--ease, ease), box-shadow .15s, background .15s, color .15s, border-color .15s; }
+.btn:active, .chip:active, .icon-btn:active { transform: scale(.94); }
+.chip[aria-pressed="true"] { animation: chip-pop .3s var(--ease, ease); }
+@keyframes chip-pop { 40% { transform: scale(1.12) rotate(-2deg); } }
+/* favorito pulsa quando liga */
+.btn[aria-pressed="true"] svg { animation: batida .5s var(--ease, ease); }
+@keyframes batida { 30% { transform: scale(1.35); } 60% { transform: scale(.9); } }
+/* a capa do livro atual flutua de leve; a fita balança */
+.hero-cover { animation: flutuar 6s ease-in-out infinite; }
+@keyframes flutuar { 50% { translate: 0 -6px; } }
+/* "Ler agora" chama a atenção de vez em quando */
+.hero .btn-primary { animation: chamar 4s ease-in-out 2s infinite; }
+@keyframes chamar { 0%, 88%, 100% { transform: none; } 92% { transform: translateY(-3px) rotate(-1.5deg); } 96% { transform: translateY(0) rotate(1deg); } }
+/* ícone da aba salta ao entrar */
+.tabbar button[aria-current="page"] svg { animation: salto .45s var(--ease, ease); }
+@keyframes salto { 40% { transform: translateY(-5px) scale(1.15); } }
+/* cartões e capas sobem ao passar o dedo/mouse */
+.card, .capa-item { transition: transform .25s var(--ease, ease), box-shadow .25s; }
+@media (hover: hover) { .card:hover { transform: translateY(-2px) rotate(var(--rot)); } }
+/* barras de progresso enchem ao aparecer */
+.progress-line > i { transform-origin: left; animation: grow .9s var(--ease, ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-cover, .hero .btn-primary, .tabbar button svg, .btn svg, .chip { animation: none !important; }
+}
