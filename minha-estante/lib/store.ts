@@ -2,6 +2,7 @@ import { db } from "@/lib/firebase";
 import { addDoc, collection, deleteDoc, deleteField, doc, setDoc, updateDoc } from "firebase/firestore";
 import type { Colecao, Frase, Livro, Meta, Status } from "./types";
 import { comRegistro, hoje, limpar } from "./utils";
+import { veioDoClube } from "./clubeMapa";
 
 const LIVROS = "estante_livros";
 const FRASES = "estante_frases";
@@ -26,11 +27,13 @@ export async function criarLivro(dados: Partial<Livro>) {
 }
 
 export async function atualizarLivro(id: string, campos: Partial<Livro>) {
+  if (veioDoClube(id)) return; // livros do clube são só de leitura
   const { id: _ignorado, ...resto } = campos as Livro;
   await updateDoc(doc(db, LIVROS, id), paraUpdate(resto));
 }
 
 export async function excluirLivro(id: string) {
+  if (veioDoClube(id)) return;
   await deleteDoc(doc(db, LIVROS, id));
 }
 

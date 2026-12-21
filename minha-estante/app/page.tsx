@@ -7,6 +7,9 @@ import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore"
 import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
 import { removerExemplos } from "@/lib/exemplos";
+import { ouvirClube, type EstadoClube } from "@/lib/clube";
+import { semRepetidos } from "@/lib/clubeMapa";
+import ConectarClube from "@/components/ConectarClube";
 import { humorDoGato } from "@/lib/utils";
 import Inicio from "@/components/Inicio";
 import Estante from "@/components/Estante";
@@ -38,6 +41,7 @@ export default function MinhaEstante() {
   const [frases, setFrases] = useState<Frase[]>([]);
   const [colecoes, setColecoes] = useState<Colecao[]>([]);
   const [meta, setMeta] = useState<Meta>({ ano: new Date().getFullYear(), meta: 12 });
+  const [clube, setClube] = useState<EstadoClube>({ situacao: "carregando", livros: [] });
   const [erro, setErro] = useState("");
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const [form, setForm] = useState<"novo" | "editar" | null>(null);
@@ -55,13 +59,18 @@ export default function MinhaEstante() {
   }, []);
 
   useEffect(() => {
+    try { return ouvirClube(setClube); } catch { setClube({ situacao: "desconectado", livros: [] }); }
+  }, []);
+
+  useEffect(() => {
     const salvo = localStorage.getItem("estante-tema");
     setIsDark(salvo ? salvo === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
   }, []);
   useEffect(() => { document.documentElement.classList.toggle("dark", isDark); }, [isDark]);
   const alternarTema = () => setIsDark(d => { localStorage.setItem("estante-tema", d ? "light" : "dark"); return !d; });
 
-  const lista = livros ?? [];
+  const { unicos: doClube, repetidos } = semRepetidos(clube.livros, livros ?? []);
+  const lista = livros ? [...livros, ...doClube] : [];
   const aberto = lista.find(l => l.id === abertoId) ?? null;
   const irPara = (t: TabId) => { setTab(t); window.scrollTo({ top: 0 }); };
   const fimCelebracao = useCallback(() => setCelebrar(null), []);
@@ -117,6 +126,7 @@ export default function MinhaEstante() {
         {livros && (
           <footer className="rodape-demo">
             <div style={{ margin: "0 0 14px" }}><PWA /></div>
+            <div style={{ margin: "0 0 14px" }}><ConectarClube estado={clube} repetidos={repetidos} /></div>
             {tab === "inicio" && <img className="exlibris-rodape" src="/ex-libris.webp" alt="" width={190} height={190} loading="lazy" />}
             {lista.some(l => l.exemplo) && <button className="link-discreto" onClick={async () => { if (confirm("Remover apenas os livros de exemplo? Os seus livros continuam.")) await removerExemplos(lista); }}>Remover livros de exemplo</button>}
           </footer>
