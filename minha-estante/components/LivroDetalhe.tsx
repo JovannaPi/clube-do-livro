@@ -8,6 +8,7 @@ import { useEscape, useTilt } from "@/lib/hooks";
 import { alternarColecao, atualizarLivro, excluirLivro, mudarStatus } from "@/lib/store";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
+import DiarioDoClube from "./DiarioDoClube";
 import { Carimbo } from "./Carimbo";
 import { completarLivro, precisaCompletar } from "@/lib/completar";
 import SelosEspeciais from "./SelosDoLivro";
@@ -116,6 +117,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
             )}
           </div>
         )}
+        {clube && l.status === "lendo" && <DiarioDoClube livro={l} />}
         {l.status !== "quero_ler" && <ClimaRitmo livro={l} />}
         {l.status === "lido" && !clube && <Releituras livro={l} />}
 

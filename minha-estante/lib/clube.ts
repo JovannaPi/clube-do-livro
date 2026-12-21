@@ -1,12 +1,12 @@
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type Auth } from "firebase/auth";
-import { collection, getFirestore, onSnapshot, type Unsubscribe } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getFirestore, onSnapshot, setDoc, type Unsubscribe } from "firebase/firestore";
 import type { Livro } from "./types";
-import { capituloFeito, livroDoClubeParaEstante, type LivroDoClube } from "./clubeMapa";
+import { capituloFeito, entradaDoCapitulo, livroDoClubeParaEstante, type LivroDoClube } from "./clubeMapa";
 
 /**
- * Ligação SOMENTE LEITURA com o clube do livro do calendário (outro projeto Firebase,
- * com login próprio). A estante só lê; nada é escrito lá.
+ * Ligação com o clube do livro do calendário (outro projeto Firebase, com login próprio).
+ * A estante lê tudo e só escreve o diário do capítulo da própria pessoa, no mesmo formato do calendário.
  */
 export type EstadoClube = { situacao: "carregando" | "desconectado" | "conectado"; email?: string; livros: Livro[]; erro?: string };
 
@@ -63,3 +63,31 @@ export async function entrarNoClube(email: string, senha: string) {
   }
 }
 export const sairDoClube = () => signOut(auth());
+
+export type DiarioCapitulo = { impressao: string; emocoes: string[]; frase: string };
+const idDoClube = (id: string) => id.replace(/^clube:/, "");
+
+/** O que eu já escrevi neste capítulo no clube (para continuar de onde parei). */
+export async function lerDiarioClube(livroId: string, cap: number): Promise<DiarioCapitulo> {
+  const uid = auth().currentUser?.uid;
+  const vazio = { impressao: "", emocoes: [], frase: "" };
+  if (!uid) return vazio;
+  const snap = await getDoc(doc(getFirestore(app()), "livros", idDoClube(livroId), "capitulos", String(cap)));
+  const e = snap.exists() ? entradaDoCapitulo(snap.data() as Record<string, unknown>, uid) : undefined;
+  return { impressao: e?.impressao ?? "", emocoes: e?.emocoes ?? [], frase: e?.frase ?? "" };
+}
+
+/** Salva o diário do capítulo como o calendário faz (entradas → meu uid), sem apagar o resto do capítulo. */
+export async function salvarDiarioClube(livroId: string, titulo: string, cap: number, d: DiarioCapitulo) {
+  const user = auth().currentUser;
+  if (!user) throw new Error("Conecte ao clube do livro primeiro.");
+  const db = getFirestore(app());
+  const eu = await getDoc(doc(db, "users", user.uid)).catch(() => null);
+  const name = (eu?.exists() ? (eu.data() as { name?: string }).name : undefined) ?? user.email ?? "";
+  const id = idDoClube(livroId);
+  await setDoc(doc(db, "livros", id, "capitulos", String(cap)), {
+    numero: cap,
+    entradas: { [user.uid]: { impressao: d.impressao, emocoes: d.emocoes, frase: d.frase, name } },
+  }, { merge: true });
+  await addDoc(collection(db, "atividades"), { tipo: "diario", uid: user.uid, name, livroId: id, livroTitulo: titulo, capitulo: cap, createdAt: Date.now() });
+}

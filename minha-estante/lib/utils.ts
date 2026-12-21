@@ -192,3 +192,23 @@ export function resumoHumor(lidos: Livro[]) {
   const ord = (m: Map<string, number>) => [...m.entries()].sort((a, b) => b[1] - a[1]);
   return { climas: ord(climas), ritmos: ord(ritmos) };
 }
+
+/** "2 h 05 min", "35 min". */
+export const fmtHoras = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, "0")} min` : ""}` : `${min} min`);
+
+/** Tempo cronometrado no ano: total, por mês e por livro (só livros com minutos). */
+export function horasDoAno(livros: Livro[], ano: number) {
+  const porMes = Array.from({ length: 12 }, () => 0);
+  const porLivro: { livro: Livro; min: number }[] = [];
+  const dias = new Set<string>();
+  for (const l of livros) {
+    let soma = 0;
+    for (const r of l.registros ?? []) {
+      if (!r.minutos || !r.data.startsWith(String(ano))) continue;
+      porMes[Number(r.data.slice(5, 7)) - 1] += r.minutos; soma += r.minutos; dias.add(r.data);
+    }
+    if (soma) porLivro.push({ livro: l, min: soma });
+  }
+  const total = porMes.reduce((a, b) => a + b, 0);
+  return { total, porMes, porLivro: porLivro.sort((a, b) => b.min - a.min).slice(0, 5), dias: dias.size, mediaDia: dias.size ? Math.round(total / dias.size) : 0 };
+}

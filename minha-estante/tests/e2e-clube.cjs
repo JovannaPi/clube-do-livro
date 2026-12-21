@@ -64,6 +64,26 @@ let f = 0; const ok = (n, c, d = '') => { console.log((c ? 'PASS' : 'FAIL') + ' 
   ok('Nada do clube foi gravado nos livros da estante', !/clube:|Orgulho|Rebecca/.test(gravado));
   await p.reload(); await p.waitForSelector('.brand-name'); await p.waitForTimeout(800);
   ok('Continua conectado depois de recarregar', /4 títulos/.test(await p.locator('.brand-sub').innerText()));
+  // diário escrito direto no clube
+  await p.locator('.tabbar, nav').getByText('Estante', { exact: true }).first().click(); await p.waitForTimeout(400);
+  await p.getByRole('button', { name: 'Capas', exact: true }).click(); await p.waitForTimeout(400);
+  await p.locator('main').getByText('Orgulho e Preconceito').first().click(); await p.waitForSelector('.sheet');
+  ok('Diário do clube aparece para livro em leitura', await p.getByLabel('Impressão geral').isVisible());
+  ok('Capítulo sugerido é o próximo (6)', await p.getByLabel('Capítulo do diário').inputValue() === '6');
+  await p.getByLabel('Impressão geral').fill('Darcy me irritou e me conquistou.');
+  await p.getByRole('button', { name: 'Emoção 🤔' }).click();
+  await p.getByLabel('Frase favorita').fill('Orgulho demais.');
+  await p.getByRole('button', { name: 'Salvar no clube' }).click(); await p.getByText('✓ Salvo no clube').waitFor();
+  const dc = await p.evaluate(() => JSON.parse(localStorage.getItem('estante-mock-clube-diario') || '{}'));
+  ok('Diário gravado no clube (capítulo 6)', dc['A:6']?.impressao?.includes('Darcy') && dc['A:6'].emocoes[0] === '🤔' && dc['A:6'].frase === 'Orgulho demais.', JSON.stringify(dc));
+  await p.waitForTimeout(300);
+  ok('Progresso do clube sobe para 6 de 20', /6 de 20/.test(await p.locator('.sheet').innerText()));
+  const bd2 = await p.evaluate(() => JSON.parse(localStorage.getItem('estante-mock-db')));
+  ok('Diário não vai para os dados da estante', !JSON.stringify(bd2.estante_livros).includes('Darcy') && !JSON.stringify(bd2.estante_clube_extras ?? {}).includes('Darcy'));
+  await p.getByRole('button', { name: 'Fechar' }).click();
+  await p.locator('.tabbar, nav').getByText(/Estat/).first().click(); await p.waitForTimeout(500);
+  const est = await p.locator('main').innerText();
+  ok('Estatísticas mostram horas lidas (25 min do clube)', /Horas lidas/.test(est) && /2[45] min/.test(est) && /Orgulho e Preconceito/.test(est));
   p.once('dialog', d => d.accept());
   await p.getByRole('button', { name: 'Desconectar' }).click(); await p.waitForTimeout(500);
   ok('Desconectar tira os livros do clube', /1 título/.test(await p.locator('.brand-sub').innerText()));
