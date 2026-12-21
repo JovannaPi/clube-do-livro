@@ -29,6 +29,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
   const cor = corDoLivro(l.titulo, l.genero);
   const [buscando, setBuscando] = useState(false);
   const [aviso, setAviso] = useState("");
+  const clube = !!l.doClube;
 
   async function status(s: Status) {
     if (s === l.status) return;
@@ -57,14 +58,16 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
             <div className="muted" style={{ fontSize: 14, marginTop: 2 }}>{l.autor}</div>
             {l.paginas ? <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{l.paginas} {unidade(l)}</div> : null}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: "auto", paddingTop: 14 }}>
-              {l.status === "lendo" && onLer && <button className="btn btn-sm btn-primary" onClick={() => onLer(l.id)}><BookOpen size={14} /> Ler agora</button>}
-              <button className="btn btn-sm" aria-pressed={!!l.favorito} onClick={() => atualizarLivro(l.id, { favorito: !l.favorito })} style={l.favorito ? { color: "var(--rose)", borderColor: "var(--rose)" } : undefined}>
+              {l.status === "lendo" && onLer && !clube && <button className="btn btn-sm btn-primary" onClick={() => onLer(l.id)}><BookOpen size={14} /> Ler agora</button>}
+              {!clube && <button className="btn btn-sm" aria-pressed={!!l.favorito} onClick={() => atualizarLivro(l.id, { favorito: !l.favorito })} style={l.favorito ? { color: "var(--rose)", borderColor: "var(--rose)" } : undefined}>
                 <Heart size={14} fill={l.favorito ? "currentColor" : "none"} /> {l.favorito ? "Favorito" : "Favoritar"}
-              </button>
-              <button className="btn btn-sm" onClick={onEditar}><Pencil size={14} /> Editar</button>
+              </button>}
+              {!clube && <button className="btn btn-sm" onClick={onEditar}><Pencil size={14} /> Editar</button>}
             </div>
           </div>
         </div>
+
+        {clube && <div className="note-box" style={{ marginBottom: 20 }} role="note"><b>Do clube do livro.</b> Essa leitura vem do calendário e é só para ver aqui: para mudar status, nota ou progresso, use o clube. Ela conta nos desafios e nas estatísticas da estante.</div>}
 
         {(precisaCompletar(l) || aviso) && (
           <div style={{ marginBottom: 20 }}>
@@ -80,12 +83,12 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
 
         {l.tags && l.tags.length > 0 && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>{l.tags.map(t => <span key={t} className="tag">#{t}</span>)}</div>}
 
-        <div className="eyebrow" style={{ marginBottom: 10 }}>Status</div>
+        {!clube && <><div className="eyebrow" style={{ marginBottom: 10 }}>Status</div>
         <div className="seg" role="group" aria-label="Status da leitura" style={{ marginBottom: 24 }}>
           {([["quero_ler", "Quero ler"], ["lendo", "Lendo"], ["lido", "Lido"], ["abandonado", "Abandonado"]] as const).map(([s, nome]) => (
             <button key={s} aria-pressed={l.status === s} onClick={() => status(s)}>{nome}</button>
           ))}
-        </div>
+        </div></>}
 
         {l.status === "lendo" && l.paginas ? <div style={{ marginBottom: 24 }}><ProgressoControle livro={l} /></div> : null}
         {l.status === "abandonado" && <ParouNaPagina livro={l} />}
@@ -98,7 +101,8 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
           </div>
         )}
 
-        {l.status === "lido" && (
+        {clube && l.nota != null && <div className="eyebrow" style={{ marginBottom: 20 }}>Sua nota no clube · {fmtNota(l.nota)}/10</div>}
+        {l.status === "lido" && !clube && (
           <div style={{ marginBottom: 24 }}>
             <div className="eyebrow" style={{ marginBottom: 10 }}>Sua avaliação{l.nota ? ` · ${fmtNota(l.nota)}/10` : ""}</div>
             <div className="notas">
@@ -112,10 +116,10 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
             )}
           </div>
         )}
-        {l.status !== "quero_ler" && <ClimaRitmo livro={l} />}
-        {l.status === "lido" && <Releituras livro={l} />}
+        {l.status !== "quero_ler" && !clube && <ClimaRitmo livro={l} />}
+        {l.status === "lido" && !clube && <Releituras livro={l} />}
 
-        {l.status === "lido" && (
+        {l.status === "lido" && !clube && (
           <label className="conta-desafio">
             <input type="checkbox" checked={!l.foraDoDesafio} onChange={e => atualizarLivro(l.id, { foraDoDesafio: e.target.checked ? undefined : true })} />
             <span>Conta no desafio do mês e na meta do ano<small>{l.foraDoDesafio ? "Desmarcado: lido antes, não entra nas metas." : "Desmarque se já tinha lido antes de usar a estante."}</small></span>
@@ -131,7 +135,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
         {l.sinopse && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Sinopse</div><div className="note-box">{l.sinopse}</div></div>}
         {l.resenha && <div style={{ marginBottom: 20 }}><div className="eyebrow" style={{ marginBottom: 8 }}>Resenha & teorias</div><div className="note-box resenha" style={{ whiteSpace: "pre-wrap" }}>{l.resenha}</div></div>}
 
-        {colecoes.length > 0 && (
+        {colecoes.length > 0 && !clube && (
           <div style={{ marginBottom: 20 }}>
             <div className="eyebrow" style={{ marginBottom: 8 }}>Coleções</div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -149,7 +153,7 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
           </div>
         )}
 
-        <button className="btn btn-danger btn-sm" style={{ marginTop: 12 }} onClick={remover}><Trash2 size={14} /> Remover da estante</button>
+        {!clube && <button className="btn btn-danger btn-sm" style={{ marginTop: 12 }} onClick={remover}><Trash2 size={14} /> Remover da estante</button>}
       </aside>
       {cartao && (
         <ImagemDialog titulo="Cartão do livro" arquivo={`${l.titulo.replace(/[^\w]+/g, "-").toLowerCase()}.png`} texto={`Terminei “${l.titulo}”!`} chave={`${l.id}|${fraseCartao}`}

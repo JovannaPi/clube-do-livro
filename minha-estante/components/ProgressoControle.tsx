@@ -14,6 +14,12 @@ export default function ProgressoControle({ livro, compacto = false }: { livro: 
 
   const salvar = (n: number) => { if (n !== (livro.paginasLidas ?? 0)) registrarProgresso(livro, n); };
   const pct = Math.round((v / total) * 100);
+  if (livro.doClube) return (
+    <div>
+      <span className="eyebrow">{pct}% · {v} de {total} {unidade(livro)} (no clube)</span>
+      <div className="progress-line" style={{ marginTop: 10 }}><i style={{ width: `${pct}%` }} /></div>
+    </div>
+  );
 
   return (
     <div>

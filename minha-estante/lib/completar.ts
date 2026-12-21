@@ -4,7 +4,7 @@ import { atualizarLivro } from "./store";
 import { hoje } from "./utils";
 
 /** Livro de verdade (não de exemplo) ao qual falta capa, autor, sinopse ou páginas. */
-export const precisaCompletar = (l: Livro) => !l.exemplo && (!l.capaUrl || !l.autor || !l.sinopse || !l.paginas);
+export const precisaCompletar = (l: Livro) => !l.exemplo && !l.doClube && (!l.capaUrl || !l.autor || !l.sinopse || !l.paginas);
 
 const chave = (t?: string) => (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 

@@ -37,6 +37,8 @@ export interface Livro {
   /** Livro lido que não deve contar no desafio do mês nem na meta do ano. */
   foraDoDesafio?: boolean;
   criadoEm?: string;
+  /** Veio do clube do livro do calendário: somente leitura, não é gravado na estante. */
+  doClube?: boolean;
   /** Livro de demonstração (botão "Popular com exemplos"). */
   exemplo?: boolean;
 }
