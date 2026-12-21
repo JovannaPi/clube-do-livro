@@ -25,7 +25,14 @@ export async function addDoc(col: any, dados: Dados) {
   (db[col.nome] ??= {})[id] = JSON.parse(JSON.stringify(dados)); gravar(db);
   return { id };
 }
-export async function setDoc(ref: any, dados: Dados) { const db = ler(); (db[ref.nome] ??= {})[ref.id] = dados; gravar(db); }
+export async function setDoc(ref: any, dados: Dados, opcoes?: { merge?: boolean }) {
+  const db = ler(); const col = (db[ref.nome] ??= {});
+  if (opcoes?.merge) {
+    const d = (col[ref.id] ??= {});
+    for (const [k, v] of Object.entries(dados)) { if (v === DEL || (v && (v as any).__delete)) delete d[k]; else d[k] = v; }
+  } else col[ref.id] = dados;
+  gravar(db);
+}
 export async function updateDoc(ref: any, campos: Dados) {
   const db = ler(); const d = ((db[ref.nome] ??= {})[ref.id] ??= {});
   for (const [k, v] of Object.entries(campos)) { if (v === DEL || (v && (v as any).__delete)) delete d[k]; else d[k] = v; }

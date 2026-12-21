@@ -48,7 +48,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
                 return p ? <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>No seu ritmo dos últimos 14 dias, termina em ~{p.dias} {p.dias === 1 ? "dia" : "dias"} ({p.data.toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}).</p> : null;
               })()}
               <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
-                {!atual.doClube && <button className="btn btn-primary" onClick={() => onLer(atual.id)}><BookOpen size={16} /> Ler agora</button>}
+                <button className="btn btn-primary" onClick={() => onLer(atual.id)}><BookOpen size={16} /> Ler agora</button>
                 <button className="btn" onClick={() => onAbrir(atual.id)}>Abrir diário</button>
                 <button className="btn" onClick={onNovo}><Plus size={16} /> Novo título</button>
               </div>

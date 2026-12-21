@@ -2,11 +2,14 @@ import { db } from "@/lib/firebase";
 import { addDoc, collection, deleteDoc, deleteField, doc, setDoc, updateDoc } from "firebase/firestore";
 import type { Colecao, Frase, Livro, Meta, Status } from "./types";
 import { comRegistro, hoje, limpar } from "./utils";
-import { veioDoClube } from "./clubeMapa";
+import { PREFIXO_CLUBE, veioDoClube } from "./clubeMapa";
 
 const LIVROS = "estante_livros";
 const FRASES = "estante_frases";
 const COLECOES = "estante_colecoes";
+/** Extras pessoais de livros do clube (tempo de leitura, favorito…); o resto vem do clube e não é alterado aqui. */
+export const EXTRAS_CLUBE = "estante_clube_extras";
+export const CAMPOS_EXTRAS_CLUBE = ["registros", "favorito", "colecoes", "clima", "ritmo", "resenha", "tags"] as const;
 
 /** `undefined` vira remoção do campo (o Firestore rejeita undefined). */
 function paraUpdate(campos: Record<string, unknown>) {
@@ -27,8 +30,13 @@ export async function criarLivro(dados: Partial<Livro>) {
 }
 
 export async function atualizarLivro(id: string, campos: Partial<Livro>) {
-  if (veioDoClube(id)) return; // livros do clube são só de leitura
   const { id: _ignorado, ...resto } = campos as Livro;
+  if (veioDoClube(id)) {
+    // status, nota, datas e progresso são do clube; só os extras pessoais ficam guardados aqui
+    const extras = Object.fromEntries(Object.entries(resto).filter(([k]) => (CAMPOS_EXTRAS_CLUBE as readonly string[]).includes(k)));
+    if (Object.keys(extras).length) await setDoc(doc(db, EXTRAS_CLUBE, id.slice(PREFIXO_CLUBE.length)), paraUpdate(extras), { merge: true });
+    return;
+  }
   await updateDoc(doc(db, LIVROS, id), paraUpdate(resto));
 }
 

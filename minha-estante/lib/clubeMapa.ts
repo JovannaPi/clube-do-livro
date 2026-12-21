@@ -53,6 +53,13 @@ export function livroDoClubeParaEstante(d: LivroDoClube, uid: string, capitulosF
   };
 }
 
+/** Junta os extras pessoais guardados na estante ao livro do clube, sem tocar em status, nota, datas nem progresso. */
+export function comExtras(l: Livro, extras?: Partial<Livro>): Livro {
+  if (!extras) return l;
+  const { registros, favorito, colecoes, clima, ritmo, resenha, tags } = extras;
+  return { ...l, registros, favorito, colecoes, clima, ritmo, resenha: resenha ?? l.resenha, tags };
+}
+
 /** Tira da lista do clube o que já está na estante com o mesmo título (para não contar duas vezes). */
 export function semRepetidos(doClube: Livro[], daEstante: Livro[]) {
   const nomes = new Set(daEstante.map(l => chaveTitulo(l.titulo)));
