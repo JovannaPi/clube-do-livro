@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Plus, BookOpen } from "lucide-react";
 import type { Frase, Livro, Meta } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
-import { anoConclusao, fmtNota, saudacao, unidade, previsaoTermino } from "@/lib/utils";
+import { anoConclusao, fmtNota, saudacao, unidade, previsaoTermino, ultimaLeitura } from "@/lib/utils";
 import { useContagem, useTilt } from "@/lib/hooks";
 import Capa from "./Capa";
 import ProgressoControle from "./ProgressoControle";
@@ -13,7 +13,7 @@ import { Desafios, Lembretes } from "./Desafios";
 type Props = { livros: Livro[]; frases: Frase[]; meta: Meta; onAbrir: (id: string) => void; onNovo: () => void; onIr: (aba: "estante" | "frases" | "stats") => void; onLer: (id: string) => void };
 
 export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, onLer }: Props) {
-  const lendo = useMemo(() => livros.filter(l => l.status === "lendo"), [livros]);
+  const lendo = useMemo(() => livros.filter(l => l.status === "lendo").sort((a, b) => ultimaLeitura(b).localeCompare(ultimaLeitura(a))), [livros]); // o lido por último vem primeiro
   const fila = useMemo(() => livros.filter(l => l.status === "quero_ler"), [livros]);
   const recentes = useMemo(() => livros.filter(l => l.status === "lido").sort((a, b) => (b.dataFim ?? "").localeCompare(a.dataFim ?? "")).slice(0, 8), [livros]);
   const lidosAno = livros.filter(l => l.status === "lido" && !l.foraDoDesafio && anoConclusao(l) === meta.ano).length;
