@@ -59,3 +59,25 @@ export function semRepetidos(doClube: Livro[], daEstante: Livro[]) {
   const unicos = doClube.filter(l => !nomes.has(chaveTitulo(l.titulo)));
   return { unicos, repetidos: doClube.length - unicos.length };
 }
+
+type EntradaCap = { teoriaEnviada?: boolean; impressao?: string; frase?: string; emocoes?: string[] };
+
+/**
+ * Entrada de uma pessoa num capítulo do clube. Lê o formato certo (entradas → uid → campo)
+ * e também o formato antigo do calendário, que gravava campos com ponto no nome
+ * ("entradas.UID.impressao") por causa de um defeito já corrigido lá.
+ */
+export function entradaDoCapitulo(data: Record<string, unknown>, uid: string): EntradaCap | undefined {
+  const certa = (data.entradas as Record<string, EntradaCap> | undefined)?.[uid];
+  const prefixo = `entradas.${uid}.`;
+  const antigo: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(data)) if (k.startsWith(prefixo)) antigo[k.slice(prefixo.length)] = v;
+  if (!certa && Object.keys(antigo).length === 0) return undefined;
+  return { ...(antigo as EntradaCap), ...(certa ?? {}) };
+}
+
+/** Capítulo com algo escrito por essa pessoa (conta como lido). */
+export const capituloFeito = (data: Record<string, unknown>, uid: string) => {
+  const e = entradaDoCapitulo(data, uid);
+  return !!e && !!(e.teoriaEnviada || e.impressao || e.frase || e.emocoes?.length);
+};
