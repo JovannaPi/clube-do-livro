@@ -95,12 +95,12 @@ export default function Estante({ livros, colecoes, onAbrir, onNovo }: { livros:
 
   return (
     <div>
-      <div className="section-head" style={{ alignItems: "flex-end", marginBottom: 22 }}>
+      <div className="section-head estante-cab" style={{ alignItems: "flex-end", marginBottom: 22 }}>
         <div>
           <div className="eyebrow">Biblioteca</div>
           <h1 className="h1" style={{ marginTop: 8 }}>Minha estante</h1><Divisor />
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+        <div className="estante-acoes" style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
           <CompletarDados livros={livros} />
           {livros.some(l => l.status === "quero_ler") && <button className="btn" onClick={() => setSorteio(true)}><Dices size={16} /> Me surpreenda</button>}
           <button className="btn btn-primary" onClick={onNovo}><Plus size={16} /> Novo título</button>
