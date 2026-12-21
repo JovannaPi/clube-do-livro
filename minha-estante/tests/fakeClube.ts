@@ -2,17 +2,19 @@
    localStorage["estante-mock-clube"] = { docs: [...], uid, capitulos: { idDoLivro: n } }; o login é só uma marca. */
 import { livroDoClubeParaEstante, type LivroDoClube } from "../lib/clubeMapa";
 import type { Livro } from "../lib/types";
-import type { EstadoClube } from "../lib/clube";
+import type { DiarioCapitulo, EstadoClube } from "../lib/clube";
 
 const CHAVE = "estante-mock-clube";
 const LOGIN = "estante-mock-clube-login";
+const DIARIO = "estante-mock-clube-diario";
+const diarios = (): Record<string, DiarioCapitulo> => JSON.parse(localStorage.getItem(DIARIO) || "{}");
 const ouvintes = new Set<() => void>();
 
 function estado(): EstadoClube {
   const email = localStorage.getItem(LOGIN);
   if (!email) return { situacao: "desconectado", livros: [] };
   const base = JSON.parse(localStorage.getItem(CHAVE) || "{}") as { docs?: LivroDoClube[]; uid?: string; capitulos?: Record<string, number> };
-  const livros = (base.docs ?? []).map(d => livroDoClubeParaEstante(d, base.uid ?? "eu", base.capitulos?.[d.id] ?? 0)).filter((l): l is Livro => !!l);
+  const livros = (base.docs ?? []).map(d => livroDoClubeParaEstante(d, base.uid ?? "eu", (base.capitulos?.[d.id] ?? 0) + Object.keys(diarios()).filter(k => k.startsWith(d.id + ":")).length)).filter((l): l is Livro => !!l);
   return { situacao: "conectado", email, livros };
 }
 export function ouvirClube(cb: (e: EstadoClube) => void) {
@@ -25,4 +27,11 @@ export async function entrarNoClube(email: string, senha: string) {
   localStorage.setItem(LOGIN, email); ouvintes.forEach(f => f());
 }
 export async function sairDoClube() { localStorage.removeItem(LOGIN); ouvintes.forEach(f => f()); }
-export type { EstadoClube };
+export async function lerDiarioClube(livroId: string, cap: number): Promise<DiarioCapitulo> {
+  return diarios()[`${livroId.replace(/^clube:/, "")}:${cap}`] ?? { impressao: "", emocoes: [], frase: "" };
+}
+export async function salvarDiarioClube(livroId: string, _titulo: string, cap: number, d: DiarioCapitulo) {
+  const todos = diarios(); todos[`${livroId.replace(/^clube:/, "")}:${cap}`] = d;
+  localStorage.setItem(DIARIO, JSON.stringify(todos)); ouvintes.forEach(f => f());
+}
+export type { DiarioCapitulo, EstadoClube };

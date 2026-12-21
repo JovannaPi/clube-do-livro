@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { Frase, Livro, Meta } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
-import { anoConclusao, diasDeLeitura, fmtNota, isoLocal, MESES, resumoHumor, RITMOS } from "@/lib/utils";
+import { anoConclusao, diasDeLeitura, fmtHoras, fmtNota, horasDoAno, isoLocal, MESES, resumoHumor, RITMOS } from "@/lib/utils";
 import { useContagem } from "@/lib/hooks";
 import { salvarMeta } from "@/lib/store";
 import { Divisor } from "./Ilustracoes";
@@ -20,6 +20,7 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
   }, [livros, meta.ano]);
   const [ano, setAno] = useState(meta.ano);
 
+  const horas = useMemo(() => horasDoAno(livros, ano), [livros, ano]);
   const d = useMemo(() => {
     const lidos = livros.filter(l => l.status === "lido" && anoConclusao(l) === ano);
     const porMes = Array.from({ length: 12 }, () => 0);
@@ -116,6 +117,27 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
           ].map(([n, l]) => <div key={l}><div className="display" style={{ fontSize: 34, lineHeight: 1 }}>{n}</div><div className="muted" style={{ fontSize: 12, fontWeight: 600, marginTop: 8 }}>{l}</div></div>)}
         </section>
       </div>
+
+      <section className="card reveal" style={{ "--i": 2, padding: 28, marginTop: 18 } as React.CSSProperties} aria-label="Horas lidas">
+        <div className="section-head"><h2 className="h2">Horas lidas</h2><span className="muted" style={{ fontSize: 13 }}>{ano}</span></div>
+        {horas.total === 0 ? (
+          <p className="muted" style={{ fontSize: 14 }}>Ainda sem tempo registrado em {ano}. Use “Ler agora” e o cronômetro para contar suas horas.</p>
+        ) : (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18, marginBottom: 20 }}>
+              {[[fmtHoras(horas.total), "No ano"], [fmtHoras(horas.porMes[new Date().getMonth()]), "Neste mês"], [`${horas.mediaDia} min`, `Por dia lido (${horas.dias} dias)`]].map(([n, l]) =>
+                <div key={l}><div className="display" style={{ fontSize: 28, lineHeight: 1 }}>{n}</div><div className="muted" style={{ fontSize: 12, fontWeight: 600, marginTop: 8 }}>{l}</div></div>)}
+            </div>
+            <div className="bars" aria-label="Minutos por mês" style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 6, alignItems: "end", height: 70 }}>
+              {horas.porMes.map((m, i) => <div key={i} title={`${MESES[i]}: ${fmtHoras(m)}`} style={{ height: `${Math.max(m ? 8 : 2, (m / Math.max(...horas.porMes)) * 100)}%`, background: "var(--rose)", borderRadius: 3, opacity: m ? 1 : 0.25 }} />)}
+            </div>
+            <div className="eyebrow" style={{ margin: "18px 0 8px" }}>Livros em que mais li</div>
+            <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6, fontSize: 14 }}>
+              {horas.porLivro.map(({ livro, min }) => <li key={livro.id}><button className="chip" onClick={() => onAbrir(livro.id)}>{livro.titulo}</button> <span className="muted">{fmtHoras(min)}</span></li>)}
+            </ol>
+          </>
+        )}
+      </section>
 
       <section className="card reveal" style={{ "--i": 2, padding: 28, marginTop: 18 } as React.CSSProperties}>
         <EstanteDoAno livros={livros} ano={ano} onAbrir={onAbrir} />
