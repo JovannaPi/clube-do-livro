@@ -873,16 +873,18 @@ body::after { opacity: .38; }
 
 /* rabiscos laterais (só Início, só telas largas) */
 .rabiscos { display: none; }
-@media (min-width: 1380px) {
+@media (min-width: 1500px) {
+  :root { --larg: min(1360px, calc(100vw - 300px)); }
+  .container { max-width: var(--larg); }
   main.page { position: relative; }
   body { overflow-x: clip; }
-  .rabiscos { display: block; position: absolute; top: 0; left: 50%; width: 100vw; transform: translateX(-50%); height: 640px; pointer-events: none; color: var(--ink-soft); overflow: hidden; }
-  .rab-livros { position: absolute; left: 0; top: 330px; opacity: .8; }
-  .rab-flores { position: absolute; right: 12px; top: 250px; opacity: .8; }
-  .rab-brilho { position: absolute; left: calc(50% + 440px); top: 40px; width: 34px; opacity: .8; }
-  .rab-frase { position: absolute; left: calc(50% + 590px); top: 150px; width: 190px; margin: 0; font-family: var(--font-hand); font-size: 24px; line-height: 1.3; text-align: center; transform: rotate(-9deg); color: var(--ink); opacity: .85; }
+  .rabiscos { display: block; position: absolute; top: 0; left: 50%; width: 100vw; transform: translateX(-50%); height: 700px; pointer-events: none; color: var(--ink-soft); overflow: hidden; }
+  .rab-livros { position: absolute; left: -22px; top: 300px; width: 170px; height: auto; }
+  .rab-flores { position: absolute; right: -6px; top: 270px; width: 110px; height: auto; }
+  .rab-brilho { position: absolute; left: calc(50% - var(--larg) / 2 - 38px); top: 30px; width: 34px; height: auto; }
+  .rab-frase { position: absolute; left: calc(50% + 480px); top: 150px; width: 190px; margin: 0; font-family: var(--font-hand); font-size: 25px; line-height: 1.3; text-align: center; transform: rotate(-9deg); color: var(--ink); opacity: .85; }
 }
-@media (min-width: 1380px) and (max-width: 1700px) { .rab-frase { display: none; } }
+
 
 /* texto do post-it não passa por baixo do desenho */
 .desafios .postit .l { padding-right: 62px; }
@@ -899,10 +901,17 @@ body::after { opacity: .38; }
 .desafios .postit:nth-child(3) { --figura: url("/ilustracoes/xicara.webp"); }
 @media (max-width: 800px) { .desafios .postit::after { right: 14px; top: 46px; width: 44px; height: 54px; } .desafios .postit:nth-child(2)::after { width: 66px; height: 52px; } }
 .stat-icone { width: 56px; height: 56px; object-fit: contain; flex: none; }
-.rab-livros { width: 190px; height: auto; } .rab-flores { width: 110px; height: auto; } .rab-brilho { width: 52px; height: auto; }
 @media (max-width: 600px) { .stat.com-icone { gap: 10px; padding: 16px 14px; } .stat-icone { width: 38px; height: 38px; } .stat .n { font-size: 44px; } }
 /* ilustrações de traço fino: no modo escuro o traço vira creme */
 .dark .stat-icone, .dark .rabiscos img { filter: invert(1) brightness(.95); }
 .dark .desafios .postit { background-blend-mode: normal; }
 .stat-icone, .rabiscos img { opacity: .9; }
 .desafios .postit { background-origin: padding-box; }
+
+/* celular: a capa do destaque volta a ter tamanho de capa */
+@media (max-width: 600px) {
+  .hero-cover { width: min(200px, 54vw); padding: 7px 7px 11px; }
+  .hero-cover .capa-item { padding: 9px; }
+  .hero-stage { padding: 14px 0 0; }
+  .hero-cover::before { width: 72px; height: 20px; margin-left: -36px; top: -10px; }
+}
