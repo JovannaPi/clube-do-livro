@@ -68,7 +68,6 @@ export default function LivroDetalhe({ livro: l, frases, colecoes, onFechar, onE
           </div>
         </div>
 
-        {clube && <div className="note-box" style={{ marginBottom: 20 }} role="note"><b>Do clube do livro.</b> Status, nota e progresso vêm do calendário (mude por lá). Aqui você pode medir seu tempo de leitura, favoritar e guardar em coleções; isso fica só na estante e conta nos desafios e nas estatísticas.</div>}
 
         {(precisaCompletar(l) || aviso) && (
           <div style={{ marginBottom: 20 }}>

@@ -38,7 +38,7 @@ let f = 0; const ok = (n, c, d = '') => { console.log((c ? 'PASS' : 'FAIL') + ' 
   ok('Planejado e leitura da outra pessoa não entram', !/Livro Só Planejado/.test(corpo) && !/Leitura da Outra/.test(corpo));
   await p.locator('main').getByText('Orgulho e Preconceito').first().click(); await p.waitForSelector('.sheet');
   const sheet = await p.locator('.sheet').innerText();
-  ok('Detalhe diz que vem do clube', /Do clube do livro/.test(sheet));
+  ok('Detalhe de livro do clube não mostra mais o aviso azul', !/Do clube do livro\./.test(sheet));
   ok('Progresso do clube: 5 de 20 capítulos', /5 de 20/.test(sheet), sheet.match(/\d+% · [^\n]+/)?.[0]);
   ok('Detalhe sem editar, status e remover (só os extras pessoais)', await p.locator('.sheet .seg').count() === 0 && await p.getByRole('button', { name: /Editar|Remover da estante/ }).count() === 0 && await p.getByRole('button', { name: /Favoritar/ }).count() === 1);
   ok('Sem campo para mexer no progresso', await p.locator('.sheet input[type=range]').count() === 0);
