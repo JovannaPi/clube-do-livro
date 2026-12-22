@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Plus, BookOpen } from "lucide-react";
+import Rabiscos from "./Rabiscos";
 import type { Frase, Livro, Meta } from "@/lib/types";
 import { corDoLivro } from "@/lib/theme";
 import { anoConclusao, fmtNota, saudacao, unidade, previsaoTermino, ultimaLeitura } from "@/lib/utils";
@@ -29,6 +30,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
 
   return (
     <div>
+      <Rabiscos />
       <Lembretes livros={livros} meta={meta} onAbrir={onAbrir} />
       <section className="hero">
         <div>
@@ -89,10 +91,10 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
             <div><div className="n">{nLidosAno}<span className="muted" style={{ fontSize: 20 }}>/{meta.meta}</span></div><div className="l">Meta de {meta.ano} · {pctMeta}%</div></div>
           </button>
           {[
-            { n: lendo.length, l: "Lendo agora" },
-            { n: fila.length, l: "Na fila de leitura" },
-            { n: livros.filter(l => l.status === "lido").length, l: "Já lidos" },
-          ].map(s => <div key={s.l} className="card stat"><div className="n">{s.n}</div><div className="l">{s.l}</div></div>)}
+            { n: lendo.length, l: "Lendo agora", i: "livro-aberto" },
+            { n: fila.length, l: "Na fila de leitura", i: "marcador" },
+            { n: livros.filter(l => l.status === "lido").length, l: "Já lidos", i: "ampulheta" },
+          ].map(s => <div key={s.l} className="card stat com-icone"><img className="stat-icone" src={`/ilustracoes/${s.i}.webp`} alt="" width={56} height={56} loading="lazy" decoding="async" /><div><div className="n">{s.n}</div><div className="l">{s.l}</div></div></div>)}
         </div>
       </section>
 
