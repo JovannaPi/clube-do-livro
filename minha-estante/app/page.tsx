@@ -142,7 +142,6 @@ export default function MinhaEstante() {
           <footer className="rodape-demo">
             <div style={{ margin: "0 0 14px" }}><PWA /></div>
             <div style={{ margin: "0 0 14px" }}><ConectarClube estado={clube} repetidos={repetidos} /></div>
-            {tab === "inicio" && <img className="exlibris-rodape" src="/ex-libris.webp" alt="" width={190} height={190} loading="lazy" />}
             {lista.some(l => l.exemplo) && <button className="link-discreto" onClick={async () => { if (confirm("Remover apenas os livros de exemplo? Os seus livros continuam.")) await removerExemplos(lista); }}>Remover livros de exemplo</button>}
           </footer>
         )}
