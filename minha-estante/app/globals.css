@@ -774,3 +774,13 @@ body {
   .topbar-inner { gap: 10px; }
   .topbar-acoes { gap: 8px; }
 }
+
+/* Acabamento: linhas de caderno só atrás do texto da frase (não cortam autor nem lixeira) */
+.quote-card { background-image: none; }
+.quote-card .q { margin: 0 -24px !important; padding: 0 24px; background-image: repeating-linear-gradient(transparent 0 31px, rgba(60, 90, 170, .15) 31px 32px); }
+/* Calendário de leitura ocupa a largura toda, com as bolinhas espalhadas */
+.heat { justify-content: space-between; }
+@media (min-width: 700px) {
+  .heat { grid-auto-columns: 22px; grid-template-rows: repeat(7, 22px); gap: 7px; }
+  .heat i { width: 22px; height: 22px; }
+}

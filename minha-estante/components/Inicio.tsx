@@ -120,7 +120,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
         <section className="section">
           <div className="quote-hero reveal">
             <div className="q">{frase.texto}</div>
-            <div className="muted" style={{ marginTop: 12, fontSize: 13, fontWeight: 600 }}>— {frase.livro}{frase.autor ? `, ${frase.autor}` : ""}</div>
+            <div className="muted" style={{ marginTop: 12, fontSize: 13, fontWeight: 600 }}>— {[frase.livro, frase.autor].filter(Boolean).join(", ")}</div>
             <button className="btn btn-sm" style={{ marginTop: 14 }} onClick={() => onIr("frases")}>Ver todas as frases</button>
           </div>
         </section>

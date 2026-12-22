@@ -206,11 +206,11 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
 
       <section className="card" style={{ padding: 28, marginTop: 18 }}>
         <div className="section-head"><h2 className="h2">Calendário de leitura</h2><span className="muted" style={{ fontSize: 13 }}>últimas 20 semanas</span></div>
-        <div className="heat" role="img" aria-label={`Leitura registrada em ${heat.ativos} dias, ${heat.total} páginas no total`}>
+        <div className="heat" role="img" aria-label={`Leitura registrada em ${heat.ativos} ${heat.ativos === 1 ? "dia" : "dias"}, ${heat.total} páginas no total`}>
           {heat.dias.map(x => <i key={x.data} data-l={x.n ? Math.min(4, Math.ceil((x.n / heat.max) * 4)) : 0} title={`${x.data.split("-").reverse().join("/")}: ${x.n} ${x.n === 1 ? "pág." : "págs."}`} />)}
         </div>
         <p className="muted" style={{ fontSize: 13, margin: "14px 0 0" }}>
-          {heat.total ? `${heat.ativos} dias com leitura registrada · ${heat.total.toLocaleString("pt-BR")} páginas/capítulos.` : "O calendário se preenche conforme você atualiza o progresso dos livros que está lendo."}
+          {heat.total ? `${heat.ativos} ${heat.ativos === 1 ? "dia" : "dias"} com leitura registrada · ${heat.total.toLocaleString("pt-BR")} páginas/capítulos.` : "O calendário se preenche conforme você atualiza o progresso dos livros que está lendo."}
         </p>
       </section>
     </div>
