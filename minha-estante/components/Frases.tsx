@@ -63,8 +63,8 @@ export default function Frases({ frases, livros }: { frases: Frase[]; livros: Li
             <span className="mark" aria-hidden>“</span>
             <blockquote className="q" style={{ margin: 0 }}>{f.texto}</blockquote>
             <figcaption style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 16 }}>
-              <span className="muted" style={{ fontSize: 12, fontWeight: 700 }}>{[f.livro, f.autor, f.pagina ? `p. ${f.pagina}` : ""].filter(Boolean).join(" · ")}</span>
-              <button className="icon-btn" style={{ width: 32, height: 32 }} aria-label="Remover frase" title="Remover" onClick={() => confirm("Remover esta frase?") && excluirFrase(f.id)}><Trash2 size={14} /></button>
+              <span className="muted" style={{ fontSize: 12, fontWeight: 700 }}>{[f.livro, f.autor, f.pagina ? `p. ${f.pagina}` : f.capitulo ? `cap. ${f.capitulo}` : "", f.origem === "clube" ? "do clube" : ""].filter(Boolean).join(" · ")}</span>
+              {f.origem !== "clube" && <button className="icon-btn" style={{ width: 32, height: 32 }} aria-label="Remover frase" title="Remover" onClick={() => confirm("Remover esta frase?") && excluirFrase(f.id)}><Trash2 size={14} /></button>}
             </figcaption>
           </figure>
         ))}

@@ -57,6 +57,9 @@ export interface Frase {
   autor?: string;
   /** Página do livro onde a frase aparece. */
   pagina?: number;
+  /** Capítulo do clube de onde a frase veio (frases do clube não são editáveis aqui). */
+  capitulo?: number;
+  origem?: "clube";
   criadoEm: string;
 }
 

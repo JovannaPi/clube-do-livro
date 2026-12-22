@@ -1,14 +1,14 @@
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type Auth } from "firebase/auth";
-import { addDoc, collection, doc, getDoc, getFirestore, onSnapshot, setDoc, type Unsubscribe } from "firebase/firestore";
-import type { Livro } from "./types";
-import { capituloFeito, entradaDoCapitulo, livroDoClubeParaEstante, type LivroDoClube } from "./clubeMapa";
+import { addDoc, collection, collectionGroup, doc, getDoc, getFirestore, onSnapshot, setDoc, type Unsubscribe } from "firebase/firestore";
+import type { Frase, Livro } from "./types";
+import { PREFIXO_CLUBE, capituloFeito, entradaDoCapitulo, livroDoClubeParaEstante, type LivroDoClube } from "./clubeMapa";
 
 /**
  * Ligação com o clube do livro do calendário (outro projeto Firebase, com login próprio).
  * A estante lê tudo e só escreve o diário do capítulo da própria pessoa, no mesmo formato do calendário.
  */
-export type EstadoClube = { situacao: "carregando" | "desconectado" | "conectado"; email?: string; livros: Livro[]; erro?: string };
+export type EstadoClube = { situacao: "carregando" | "desconectado" | "conectado"; email?: string; livros: Livro[]; frases?: Frase[]; erro?: string };
 
 const config = {
   apiKey: "AIzaSyDtwltPWQmwvcAMG9kU5t46a7PId4GgqbE",
@@ -34,7 +34,9 @@ export function ouvirClube(cb: (e: EstadoClube) => void): () => void {
     const docs = new Map<string, LivroDoClube>();
     const caps = new Map<string, number>();
     const capsUnsub = new Map<string, Unsubscribe>();
-    const emitir = () => cb({ situacao: "conectado", email: user.email ?? undefined, livros: [...docs.values()].map(d => livroDoClubeParaEstante(d, user.uid, caps.get(d.id) ?? 0)).filter((l): l is Livro => !!l) });
+    const frasesCap = new Map<string, { livroId: string; cap: string; texto: string }>(); // a frase favorita que escrevi em cada capítulo
+    const frasesDoClube = (): Frase[] => [...frasesCap.values()].map(f => ({ id: `${PREFIXO_CLUBE}${f.livroId}:${f.cap}`, texto: f.texto, livro: docs.get(f.livroId)?.titulo ?? "", autor: docs.get(f.livroId)?.autor, capitulo: Number(f.cap) || undefined, origem: "clube" as const, criadoEm: "" })).filter(f => f.livro).sort((a, b) => a.livro.localeCompare(b.livro, "pt-BR") || (a.capitulo ?? 0) - (b.capitulo ?? 0));
+    const emitir = () => cb({ situacao: "conectado", email: user.email ?? undefined, frases: frasesDoClube(), livros: [...docs.values()].map(d => livroDoClubeParaEstante(d, user.uid, caps.get(d.id) ?? 0)).filter((l): l is Livro => !!l) });
     parar.push(onSnapshot(collection(db, "livros"), snap => {
       docs.clear();
       snap.docs.forEach(d => docs.set(d.id, { id: d.id, ...(d.data() as object) } as LivroDoClube));
@@ -50,6 +52,15 @@ export function ouvirClube(cb: (e: EstadoClube) => void): () => void {
       });
       emitir();
     }, () => cb({ situacao: "conectado", email: user.email ?? undefined, livros: [], erro: "Não consegui ler o clube agora." })));
+    parar.push(onSnapshot(collectionGroup(db, "capitulos"), snap => {
+      frasesCap.clear();
+      snap.docs.forEach(d => {
+        const livroId = d.ref.parent.parent?.id;
+        const texto = (entradaDoCapitulo(d.data() as Record<string, unknown>, user.uid)?.frase ?? "").trim();
+        if (livroId && texto) frasesCap.set(d.ref.path, { livroId, cap: d.id, texto });
+      });
+      emitir();
+    }, () => {}));
     parar.push(() => capsUnsub.forEach(u => u()));
   });
   return () => { sair(); limpar(); };
