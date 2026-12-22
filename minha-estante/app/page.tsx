@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, BookOpen, Home, Layers, Moon, Quote, Sun } from "lucide-react";
+import { BarChart3, BookOpen, Home, Layers, LogOut, Moon, Quote, Sun } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
 import type { Colecao, Frase, Livro, Meta } from "@/lib/types";
 import { criarLivro, atualizarLivro } from "@/lib/store";
 import { removerExemplos } from "@/lib/exemplos";
 import { ouvirClube, type EstadoClube } from "@/lib/clube";
+import { ouvirConta, sairDaConta, type Conta } from "@/lib/conta";
+import Login from "@/components/Login";
 import { comExtras, PREFIXO_CLUBE, semRepetidos } from "@/lib/clubeMapa";
 import ConectarClube from "@/components/ConectarClube";
 import { humorDoGato } from "@/lib/utils";
@@ -34,6 +36,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export default function MinhaEstante() {
+  const [conta, setConta] = useState<Conta | null | undefined>(undefined); // undefined = ainda checando o login
   const [tab, setTab] = useState<TabId>("inicio");
   const [isDark, setIsDark] = useState(false);
   const [lendoId, setLendoId] = useState<string | null>(null);
@@ -48,7 +51,10 @@ export default function MinhaEstante() {
   const [form, setForm] = useState<"novo" | "editar" | null>(null);
   const [celebrar, setCelebrar] = useState<string | null>(null);
 
+  useEffect(() => ouvirConta(setConta), []);
+
   useEffect(() => {
+    if (!conta) { setLivros(null); return; }
     const onErr = () => setErro("Não consegui carregar seus dados. Verifique a conexão.");
     const unsubs = [
       onSnapshot(query(collection(db, "estante_livros"), orderBy("titulo")), s => setLivros(s.docs.map(d => ({ id: d.id, ...d.data() } as Livro))), onErr),
@@ -58,11 +64,12 @@ export default function MinhaEstante() {
       onSnapshot(doc(db, "estante_config", "meta"), s => { if (s.exists()) setMeta(s.data() as Meta); }, onErr),
     ];
     return () => unsubs.forEach(u => u());
-  }, []);
+  }, [conta?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!conta) return;
     try { return ouvirClube(setClube); } catch { setClube({ situacao: "desconectado", livros: [] }); }
-  }, []);
+  }, [conta?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const salvo = localStorage.getItem("estante-tema");
@@ -82,6 +89,9 @@ export default function MinhaEstante() {
     else await criarLivro(dados);
     setForm(null);
   }
+
+  if (conta === undefined) return <main aria-busy="true" style={{ minHeight: "100vh" }} />;
+  if (conta === null) return <Login />;
 
   return (
     <HumorGato.Provider value={humorDoGato(lista)}>
@@ -104,6 +114,7 @@ export default function MinhaEstante() {
           </nav>
           <img className="exlibris" src="/ex-libris-pequeno.webp" alt="Ex-libris: Minha Biblioteca, Jovanna Pinheiro" width={64} height={64} loading="lazy" decoding="async" />
           <button className="icon-btn" onClick={alternarTema} aria-label={isDark ? "Ativar modo claro" : "Ativar modo escuro"}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
+          <button className="icon-btn" onClick={() => { if (confirm("Sair da estante neste aparelho? Seus livros continuam guardados.")) sairDaConta(); }} aria-label="Sair da conta"><LogOut size={18} /></button>
         </div>
       </header>
 

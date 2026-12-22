@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Só a dona da estante (a conta dela, criada em Authentication) lê e escreve.
+    // Troque COLE_AQUI_O_UID pelo "User UID" que aparece em Authentication > Users.
+    // Quem não estiver logado, ou logar com outra conta, não acessa nada.
+    match /{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == "COLE_AQUI_O_UID";
+    }
+  }
+}
