@@ -1,4 +1,4 @@
-import type { Livro } from "./types";
+import type { Frase, Livro } from "./types";
 
 /** Livro como o calendário (clube do livro) guarda em `livros/{id}`. */
 export interface LivroDoClube {
@@ -88,3 +88,10 @@ export const capituloFeito = (data: Record<string, unknown>, uid: string) => {
   const e = entradaDoCapitulo(data, uid);
   return !!e && !!(e.teoriaEnviada || e.impressao || e.frase || e.emocoes?.length);
 };
+
+/** Frases da estante + frases favoritas do clube (sem repetir o mesmo texto). */
+export function frasesComClube(minhas: Frase[], doClube: Frase[] = []): Frase[] {
+  const chave = (t: string) => chaveTitulo(t);
+  const ja = new Set(minhas.map(f => chave(f.texto)));
+  return [...minhas, ...doClube.filter(f => !ja.has(chave(f.texto)))];
+}

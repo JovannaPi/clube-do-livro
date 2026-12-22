@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { BarChart3, BookOpen, Home, Layers, LogOut, Moon, Quote, Sun } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
@@ -10,7 +10,7 @@ import { removerExemplos } from "@/lib/exemplos";
 import { ouvirClube, type EstadoClube } from "@/lib/clube";
 import { ouvirConta, sairDaConta, type Conta } from "@/lib/conta";
 import Login from "@/components/Login";
-import { comExtras, PREFIXO_CLUBE, semRepetidos } from "@/lib/clubeMapa";
+import { comExtras, frasesComClube, PREFIXO_CLUBE, semRepetidos } from "@/lib/clubeMapa";
 import ConectarClube from "@/components/ConectarClube";
 import { humorDoGato } from "@/lib/utils";
 import Inicio from "@/components/Inicio";
@@ -78,6 +78,7 @@ export default function MinhaEstante() {
   useEffect(() => { document.documentElement.classList.toggle("dark", isDark); }, [isDark]);
   const alternarTema = () => setIsDark(d => { localStorage.setItem("estante-tema", d ? "light" : "dark"); return !d; });
 
+  const todasFrases = useMemo(() => frasesComClube(frases, clube.frases), [frases, clube.frases]);
   const { unicos: doClube, repetidos } = semRepetidos(clube.livros.map(l => comExtras(l, extrasClube[l.id.slice(PREFIXO_CLUBE.length)])), livros ?? []);
   const lista = livros ? [...livros, ...doClube] : [];
   const aberto = lista.find(l => l.id === abertoId) ?? null;
@@ -131,11 +132,11 @@ export default function MinhaEstante() {
           </div>
         ) : (
           <div key={tab} className="view-enter">
-            {tab === "inicio" && <Inicio livros={lista} frases={frases} meta={meta} onAbrir={setAbertoId} onNovo={() => setForm("novo")} onIr={irPara} onLer={setLendoId} />}
+            {tab === "inicio" && <Inicio livros={lista} frases={todasFrases} meta={meta} onAbrir={setAbertoId} onNovo={() => setForm("novo")} onIr={irPara} onLer={setLendoId} />}
             {tab === "estante" && <Estante livros={lista} colecoes={colecoes} onAbrir={setAbertoId} onNovo={() => setForm("novo")} />}
             {tab === "colecoes" && <Colecoes colecoes={colecoes} livros={lista} onAbrir={setAbertoId} />}
-            {tab === "frases" && <Frases frases={frases} livros={lista} />}
-            {tab === "stats" && <Estatisticas livros={lista} frases={frases} meta={meta} onAbrir={setAbertoId} />}
+            {tab === "frases" && <Frases frases={todasFrases} livros={lista} />}
+            {tab === "stats" && <Estatisticas livros={lista} frases={todasFrases} meta={meta} onAbrir={setAbertoId} />}
           </div>
         )}
         {livros && (
@@ -153,7 +154,7 @@ export default function MinhaEstante() {
         ))}
       </nav>
 
-      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={frases} colecoes={colecoes} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} onLer={id => { setAbertoId(null); setLendoId(id); }} todos={lista} />}
+      {aberto && form !== "editar" && <LivroDetalhe livro={aberto} frases={todasFrases} colecoes={colecoes} onFechar={() => setAbertoId(null)} onEditar={() => setForm("editar")} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} onLer={id => { setAbertoId(null); setLendoId(id); }} todos={lista} />}
       {lendoId && lista.find(l => l.id === lendoId) && <ModoLeitura livro={lista.find(l => l.id === lendoId)!} onFechar={() => setLendoId(null)} onConcluido={l => setCelebrar(`“${l.titulo}” concluído! 🎉`)} />}
       {form && (form === "novo" || aberto) && (
         <LivroForm inicial={form === "editar" ? aberto ?? undefined : undefined} generosExtras={Array.from(new Set(lista.map(l => l.genero).filter(Boolean) as string[]))} onSalvar={salvarForm} onFechar={() => setForm(null)} />
