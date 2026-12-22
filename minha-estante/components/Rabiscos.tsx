@@ -9,8 +9,8 @@ export default function Rabiscos({ frases = [] }: { frases?: Frase[] }) {
       <img className="rab-brilho" src="/ilustracoes/brilhos.webp" alt="" width={52} height={50} loading="lazy" decoding="async" />
       {frases.length > 0 && (
         <div className="rab-frases">
-          {frases.map(f => (
-            <figure key={f.id}><blockquote>“{f.texto.length > 96 ? f.texto.slice(0, 93).trimEnd() + "…" : f.texto}”</blockquote><figcaption>{f.livro}</figcaption></figure>
+          {frases.map((f, i) => (
+            <figure key={f.id} className={`rf-${i}`}><blockquote>“{f.texto.length > 96 ? f.texto.slice(0, 93).trimEnd() + "…" : f.texto}”</blockquote><figcaption>{f.livro}</figcaption></figure>
           ))}
         </div>
       )}

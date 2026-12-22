@@ -916,18 +916,21 @@ body::after { opacity: .38; }
   .hero-cover::before { width: 72px; height: 20px; margin-left: -36px; top: -10px; }
 }
 
-/* frases salvas na lateral (telas largas), bem espaçadas: ficam ao lado da capa do destaque */
+/* frases salvas espalhadas em cantos diferentes (telas largas), em tom suave */
 @media (min-width: 1500px) {
-  .rab-frases { display: flex; flex-direction: column; gap: 34px; position: absolute; top: 92px; left: calc(50% + var(--larg) * .36 + 36px); width: min(230px, calc(50vw - var(--larg) * .36 - 36px - 130px)); }
-  .rab-frases figure { margin: 0; text-align: center; }
-  .rab-frases figure:nth-child(odd) { transform: rotate(-4deg); }
-  .rab-frases figure:nth-child(even) { transform: rotate(3deg); }
-  .rab-frases blockquote { margin: 0; font-family: var(--font-hand); font-size: 21px; line-height: 1.25; color: var(--ink); opacity: .88; }
-  .rab-frases figcaption { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--ink-soft); letter-spacing: .04em; }
+  .rabiscos { height: 900px; }
+  .rab-frases { display: contents; }
+  .rab-frases figure { position: absolute; margin: 0; text-align: center; }
+  .rab-frases blockquote { margin: 0; font-family: var(--font-hand); font-size: 20px; line-height: 1.25; color: var(--ink-soft); opacity: .78; }
+  .rab-frases figcaption { margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--ink-soft); opacity: .6; letter-spacing: .04em; }
   .rab-frases figcaption::before { content: "— "; }
+  /* 1: ao lado da capa */
+  .rab-frases .rf-0 { top: 150px; left: calc(50% + var(--larg) * .36 + 40px); width: min(210px, calc(50vw - var(--larg) * .36 - 40px - 130px)); transform: rotate(-4deg); }
+  /* 2: canto de cima, na margem esquerda */
+  .rab-frases .rf-1 { top: 104px; left: 14px; width: calc(50vw - var(--larg) / 2 - 40px); max-width: 210px; transform: rotate(3deg); }
+  /* 3: canto de baixo, na margem direita, abaixo das flores */
+  .rab-frases .rf-2 { top: 590px; right: 14px; width: calc(50vw - var(--larg) / 2 - 40px); max-width: 210px; transform: rotate(-3deg); }
 }
 @media (min-width: 1500px) and (max-width: 1699px) {
-  .rab-frases { gap: 30px; }
-  .rab-frases blockquote { font-size: 19px; }
-  .rab-frases figure:nth-child(3) { display: none; }
+  .rab-frases blockquote { font-size: 17px; }
 }
