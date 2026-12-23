@@ -11,6 +11,7 @@ import { ouvirClube, type EstadoClube } from "@/lib/clube";
 import { ouvirConta, sairDaConta, type Conta } from "@/lib/conta";
 import Login from "@/components/Login";
 import FrasesLaterais from "@/components/FrasesLaterais";
+import { trocarIconeDaAba } from "@/lib/icone";
 import { comExtras, frasesComClube, PREFIXO_CLUBE, semRepetidos } from "@/lib/clubeMapa";
 import ConectarClube from "@/components/ConectarClube";
 import { humorDoGato } from "@/lib/utils";
@@ -84,6 +85,8 @@ export default function MinhaEstante() {
   const laterais = useMemo(() => [...todasFrases].sort(() => Math.random() - 0.5).slice(0, 3), [todasFrases.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const { unicos: doClube, repetidos } = semRepetidos(clube.livros.map(l => comExtras(l, extrasClube[l.id.slice(PREFIXO_CLUBE.length)])), livros ?? []);
   const lista = livros ? [...livros, ...doClube] : [];
+  const leuHoje = humorDoGato(lista) === "alerta";
+  useEffect(() => { if (conta) trocarIconeDaAba(leuHoje); }, [leuHoje, conta?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
   const aberto = lista.find(l => l.id === abertoId) ?? null;
   const irPara = (t: TabId) => { setTab(t); window.scrollTo({ top: 0 }); };
   const fimCelebracao = useCallback(() => setCelebrar(null), []);
