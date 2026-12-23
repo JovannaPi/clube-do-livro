@@ -91,12 +91,22 @@ export function Divisor() {
 
 /** Cabeça do gato para o logo; acorda junto com o gato grande. */
 export function GatoCabeca({ tamanho = 26 }: { tamanho?: number }) {
-  const h = useContext(HumorGato);
+  const acordado = useContext(HumorGato) === "alerta"; // leu hoje: olhos abertos e sorriso; senão, dormindo
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 26 26" aria-hidden>
       <path d="M4 12 L5 2 L11 7 Q13 6.5 15 7 L21 2 L22 12 Q23 20 13 22 Q3 20 4 12Z" fill="#26232f" />
-      <path d={h === "alerta" ? "M8.5 13.5 Q10 15 11.5 13.5" : "M8.5 13.5 Q10 15 11.5 13.5 M14.5 13.5 Q16 15 17.5 13.5"} stroke="#f6f0e2" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-      {h === "alerta" && <><ellipse cx="16" cy="13.4" rx="2" ry="1.7" fill="#f6f0e2" /><ellipse cx="16.3" cy="13.5" rx=".8" ry="1.2" fill="#26232f" /></>}
+      {acordado ? (
+        <>
+          <ellipse cx="9.6" cy="13" rx="2" ry="2.1" fill="#f6f0e2" /><ellipse cx="16.4" cy="13" rx="2" ry="2.1" fill="#f6f0e2" />
+          <ellipse cx="9.9" cy="13.2" rx=".8" ry="1.3" fill="#26232f" /><ellipse cx="16.7" cy="13.2" rx=".8" ry="1.3" fill="#26232f" />
+          <path d="M11.4 17.2 Q13 18.8 14.6 17.2" stroke="#f6f0e2" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <path d="M8.5 13.5 Q10 15 11.5 13.5 M14.5 13.5 Q16 15 17.5 13.5" stroke="#f6f0e2" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+          <path d="M22.6 3.4 h2.6 l-2.6 2.8 h2.6" stroke="#26232f" strokeWidth=".8" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity=".7" />
+        </>
+      )}
     </svg>
   );
 }

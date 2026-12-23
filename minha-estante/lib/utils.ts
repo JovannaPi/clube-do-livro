@@ -154,7 +154,7 @@ export type Humor = "dormindo" | "alerta";
 /** O gato acorda (um olho aberto) quando há sequência de leitura de 2+ dias ou se você leu hoje. */
 export function humorDoGato(livros: Livro[]): Humor {
   const s = sequencias(diasDeLeituraRegistrados(livros));
-  return s.leuHoje || s.atual >= 2 ? "alerta" : "dormindo";
+  return s.leuHoje ? "alerta" : "dormindo"; // acordado só se registrou leitura hoje
 }
 
 /** Páginas por dia nos últimos 14 dias (0 se não há registros). */
