@@ -21,9 +21,6 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
   const pctMeta = Math.min(100, Math.round((lidosAno / (meta.meta || 1)) * 100));
   const frase = useMemo(() => (frases.length ? frases[Math.floor(Math.random() * frases.length)] : null), [frases.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // até 3 frases salvas, sorteadas, para a lateral da tela larga (as longas são cortadas)
-  const lateral = useMemo(() => [...frases].sort(() => Math.random() - 0.5).slice(0, 3), [frases.length]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const [idx, setIdx] = useState(0);
   const atual = lendo[Math.min(idx, Math.max(lendo.length - 1, 0))];
   const tilt = useTilt(10);
@@ -33,7 +30,7 @@ export default function Inicio({ livros, frases, meta, onAbrir, onNovo, onIr, on
 
   return (
     <div>
-      <Rabiscos frases={lateral} />
+      <Rabiscos />
       <Lembretes livros={livros} meta={meta} onAbrir={onAbrir} />
       <section className="hero">
         <div>

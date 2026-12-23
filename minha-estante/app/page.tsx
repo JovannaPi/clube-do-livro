@@ -10,6 +10,7 @@ import { removerExemplos } from "@/lib/exemplos";
 import { ouvirClube, type EstadoClube } from "@/lib/clube";
 import { ouvirConta, sairDaConta, type Conta } from "@/lib/conta";
 import Login from "@/components/Login";
+import FrasesLaterais from "@/components/FrasesLaterais";
 import { comExtras, frasesComClube, PREFIXO_CLUBE, semRepetidos } from "@/lib/clubeMapa";
 import ConectarClube from "@/components/ConectarClube";
 import { humorDoGato } from "@/lib/utils";
@@ -79,6 +80,8 @@ export default function MinhaEstante() {
   const alternarTema = () => setIsDark(d => { localStorage.setItem("estante-tema", d ? "light" : "dark"); return !d; });
 
   const todasFrases = useMemo(() => frasesComClube(frases, clube.frases), [frases, clube.frases]);
+  // 3 frases sorteadas (refeitas só quando a quantidade muda), as mesmas em todas as abas
+  const laterais = useMemo(() => [...todasFrases].sort(() => Math.random() - 0.5).slice(0, 3), [todasFrases.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const { unicos: doClube, repetidos } = semRepetidos(clube.livros.map(l => comExtras(l, extrasClube[l.id.slice(PREFIXO_CLUBE.length)])), livros ?? []);
   const lista = livros ? [...livros, ...doClube] : [];
   const aberto = lista.find(l => l.id === abertoId) ?? null;
@@ -122,6 +125,7 @@ export default function MinhaEstante() {
       </header>
 
       <main className="container page">
+        <FrasesLaterais frases={laterais} aba={tab} />
         {erro && <div role="alert" className="card" style={{ padding: "12px 16px", marginBottom: 20, color: "var(--danger)", fontWeight: 600, fontSize: 14 }}>{erro}</div>}
 
         {livros === null && !erro ? (
