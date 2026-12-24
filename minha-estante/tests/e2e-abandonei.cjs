@@ -16,7 +16,7 @@ const livro = async (p, t) => Object.values(await bd(p)).find(l => l.titulo === 
   const erros = []; p.on('pageerror', e => erros.push(e.message));
   await p.addInitScript(s => { if (!localStorage.getItem('estante-mock-db')) localStorage.setItem('estante-mock-db', JSON.stringify(s)); }, seed);
   await p.goto(BASE); await p.waitForSelector('.brand-name'); await p.waitForTimeout(800);
-  const desafio = () => p.locator('.postit').first().innerText();
+  const desafio = () => p.locator('section.postit[aria-label="Desafio do mês"]').innerText();
   ok('Desafio começa com 1/2', /1\s*\/\s*2/.test(await desafio()));
   await p.getByRole('button', { name: 'Estante' }).first().click(); await p.waitForTimeout(600);
   const abrir = async t => { await p.getByRole('button', { name: t, exact: true }).first().click(); await p.waitForTimeout(500); };
