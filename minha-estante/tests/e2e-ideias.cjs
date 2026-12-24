@@ -33,9 +33,9 @@ const aba = (p, n) => p.getByRole('button', { name: n }).first().click().then(()
   const b = await chromium.launch();
   // humor do gato: sem leitura = dormindo; com registro hoje = alerta
   let p = await novo(b, seedBase);
-  ok('Gato do logo dormindo sem leitura recente', await p.locator('.brand-mark svg ellipse').count() === 0);
+  ok('Gato do logo dormindo sem leitura recente', /dormindo/.test(await p.locator('.brand-mark img').getAttribute('src')));
   const icone = pg => pg.evaluate(() => decodeURIComponent(document.querySelector('link[rel~="icon"]').getAttribute('href')));
-  ok('Ícone da aba: gato dormindo (sem olhos abertos)', !/ellipse/.test(await icone(p)));
+  ok('Ícone da aba: gato dormindo', /icone-dormindo/.test(await icone(p)));
   // ── sorteio
   await aba(p, 'Estante');
   await p.getByRole('button', { name: 'Me surpreenda' }).click();
@@ -106,8 +106,8 @@ const aba = (p, n) => p.getByRole('button', { name: n }).first().click().then(()
   // ── gato acorda com leitura hoje
   const seed2 = JSON.parse(JSON.stringify(seedBase)); seed2.estante_livros.l1.registros = [{ data: dias(0), paginas: 10, minutos: 10 }];
   const p2 = await novo(b, seed2);
-  ok('Gato do logo com olhos abertos após ler hoje', await p2.locator('.brand-mark svg ellipse').count() >= 4);
-  ok('Ícone da aba: gato acordado após ler hoje', /ellipse/.test(await p2.evaluate(() => decodeURIComponent(document.querySelector('link[rel~="icon"]').getAttribute('href')))));
+  ok('Gato do logo com olhos abertos após ler hoje', /acordado/.test(await p2.locator('.brand-mark img').getAttribute('src')));
+  ok('Ícone da aba: gato acordado após ler hoje', /icone-acordado/.test(await p2.evaluate(() => decodeURIComponent(document.querySelector('link[rel~="icon"]').getAttribute('href')))));
   await aba(p2, 'Início');
   ok('Tempo de hoje contabilizado (10 min)', true);
   console.log(f + ' falhas'); await b.close();

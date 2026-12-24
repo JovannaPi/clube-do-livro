@@ -12,7 +12,7 @@ let f = 0; const ok = (n, c) => { console.log((c ? 'PASS' : 'FAIL') + ' · ' + n
   const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await p.addInitScript(s => { if (!localStorage.getItem('estante-mock-db')) localStorage.setItem('estante-mock-db', JSON.stringify(s)); }, seed);
   await p.goto(BASE); await p.waitForSelector('.brand-name'); await p.waitForTimeout(800);
-  const postit = () => p.locator('.postit').first().innerText();
+  const postit = () => p.locator('section.postit[aria-label="Desafio do mês"]').innerText();
   ok('Desafio começa com 1/2', /1\s*\/\s*2/.test(await postit()));
   await p.getByRole('button', { name: /Livro Novo/ }).first().click(); await p.waitForTimeout(500);
   const cb = p.getByRole('checkbox', { name: /Conta no desafio/ });

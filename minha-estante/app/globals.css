@@ -935,3 +935,8 @@ body::after { opacity: .38; }
 @media (min-width: 1500px) and (max-width: 1699px) {
   .lat-frases blockquote { font-size: 17px; }
 }
+
+/* gatos ilustrados: sem moldura no logo; no escuro, um halo claro para o pelo preto não sumir */
+.brand-mark { background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; padding: 0; width: 40px; height: 40px; }
+.gato-cabeca { display: block; width: 40px; height: 40px; object-fit: contain; }
+.dark .gato, .dark .gato-cabeca { filter: drop-shadow(0 0 1px rgba(249, 240, 225, .55)); }
