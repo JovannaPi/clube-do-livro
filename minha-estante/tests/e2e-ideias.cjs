@@ -103,6 +103,10 @@ const aba = (p, n) => p.getByRole('button', { name: n }).first().click().then(()
   d = await bd(p); ok('Frase salva com página 77', Object.values(d.estante_frases).some(x => x.texto === 'Teste de página' && x.pagina === 77));
   ok('Página aparece no cartão da frase', await p.getByText(/Duna · p\. 77/).isVisible());
   ok('Sem erros de console', p.erros.length === 0, p.erros.join('|'));
+  // meta guardada em ano anterior vale para o ano corrente
+  const seedAno = JSON.parse(JSON.stringify(seedBase)); seedAno.estante_config = { meta: { ano: 2020, meta: 9, metaMensal: 2 } };
+  const pa = await novo(b, seedAno); await aba(pa, 'Início');
+  ok('Meta de ano antigo vira a do ano corrente', await pa.getByText(new RegExp('Meta de ' + new Date().getFullYear())).first().isVisible());
   // ── gato acorda com leitura hoje
   const seed2 = JSON.parse(JSON.stringify(seedBase)); seed2.estante_livros.l1.registros = [{ data: dias(0), paginas: 10, minutos: 10 }];
   const p2 = await novo(b, seed2);

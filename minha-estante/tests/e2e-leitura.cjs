@@ -39,6 +39,15 @@ const bd = p => p.evaluate(() => JSON.parse(localStorage.getItem('estante-mock-d
   d = await bd(page); ok('Frase criada com o título do livro', Object.values(d.estante_frases).some(x => x.texto === 'Uma frase de teste.' && x.livro === 'A Vilã Reencarnada'));
   await page.getByRole('button', { name: 'Sair do modo leitura' }).click(); await page.waitForTimeout(500);
   ok('Fecha o modo leitura', await page.getByRole('dialog', { name: /Lendo/ }).count() === 0);
+  // terminar o livro depois de cronometrar não pode apagar o tempo da sessão
+  await page.getByRole('button', { name: 'Ler agora' }).first().click(); await page.waitForTimeout(400);
+  await page.evaluate(() => localStorage.setItem('estante-cronometro', JSON.stringify({ livroId: Object.keys(JSON.parse(localStorage.getItem('estante-mock-db')).estante_livros)[0], acumulado: 7 * 60000, inicio: null })));
+  await page.reload(); await page.waitForSelector('.hero'); await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Ler agora' }).first().click(); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /Terminei o livro/ }).click(); await page.waitForTimeout(1200);
+  d = await bd(page); const fim = Object.values(d.estante_livros)[0]; const regFim = fim.registros.find(r => r.data === hoje());
+  ok('Livro concluído (status lido)', fim.status === 'lido', fim.status);
+  ok('Concluir mantém os minutos da sessão (12 + 7)', regFim && regFim.minutos === 19, JSON.stringify(regFim));
   // PWA
   const m = await (await page.request.get(BASE + '/manifest.webmanifest')).json();
   ok('Manifesto válido', m.display === 'standalone' && m.icons.length >= 3 && m.start_url === '/', m.name);

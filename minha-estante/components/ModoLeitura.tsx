@@ -60,10 +60,11 @@ export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
     return () => { document.removeEventListener("visibilitychange", volta); lock?.release().catch(() => {}); };
   }, [rodando]);
 
-  const gravar = useCallback(async () => {
-    const l = livroRef.current;
-    if (posRef.current !== (l.paginasLidas ?? 0)) await registrarProgresso(l, posRef.current);
+  const gravar = useCallback(async (): Promise<Livro> => {
+    let l = livroRef.current;
+    if (posRef.current !== (l.paginasLidas ?? 0)) l = { ...l, ...(await registrarProgresso(l, posRef.current)) };
     setSalvo(true);
+    return l; // livro já com o que acabou de ser gravado
   }, []);
   const mover = (n: number) => {
     const v = Math.min(total || Infinity, Math.max(0, Math.round(n) || 0));
@@ -84,9 +85,10 @@ export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
   async function encerrarSessao() {
     const ms = decorrido;
     setCrono({ livroId: livro.id, acumulado: 0, inicio: null });
-    clearTimeout(timer.current); await gravar();
+    clearTimeout(timer.current);
+    const atual = await gravar();
     const min = Math.round(ms / 60000);
-    if (min > 0) await registrarMinutos(livroRef.current, min);
+    if (min > 0) await registrarMinutos(atual, min);
     const lidas = Math.max(0, pos - inicial);
     setAviso(`Sessão guardada: ${min} min${lidas ? ` · ${lidas} ${unidade(livro)}` : ""}${min > 0 && lidas ? ` · ~${Math.round((lidas / ms) * 3600000)} por hora` : ""}.`);
   }
@@ -98,9 +100,10 @@ export default function ModoLeitura({ livro, onFechar, onConcluido }: Props) {
   }
   async function concluir() {
     clearTimeout(timer.current);
-    await registrarMinutos(livro, Math.round(decorrido / 60000));
+    const registros = await registrarMinutos(livro, Math.round(decorrido / 60000));
     setCrono({ livroId: livro.id, acumulado: 0, inicio: null });
-    await mudarStatus({ ...livro, paginasLidas: total ? total : livro.paginasLidas }, "lido");
+    // com os minutos já gravados; senão o "lido" regravaria os registros antigos e apagaria o tempo da sessão
+    await mudarStatus({ ...livro, registros, paginasLidas: total ? total : livro.paginasLidas }, "lido");
     onConcluido(livro);
     onFechar();
   }
