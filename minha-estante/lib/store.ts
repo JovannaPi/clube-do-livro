@@ -58,10 +58,12 @@ export async function mudarStatus(l: Livro, status: Status) {
 }
 
 /** Atualiza o progresso e registra no histórico a leitura do dia. */
-export async function registrarProgresso(l: Livro, novoValor: number) {
+export async function registrarProgresso(l: Livro, novoValor: number): Promise<Partial<Livro>> {
   const max = l.paginas ?? Infinity;
   const v = Math.min(max, Math.max(0, Math.round(novoValor) || 0));
-  await atualizarLivro(l.id, comRegistro(l, v));
+  const campos = comRegistro(l, v);
+  await atualizarLivro(l.id, campos);
+  return campos; // quem grava de novo em seguida parte daqui, não de uma cópia antiga do livro
 }
 
 export async function criarFrase(f: Pick<Frase, "texto" | "livro" | "autor"> & { pagina?: number }) {
@@ -99,13 +101,14 @@ export async function alternarColecao(l: Livro, colecaoId: string) {
 }
 
 /** Soma minutos de leitura cronometrada ao registro de hoje. */
-export async function registrarMinutos(l: Livro, minutos: number) {
+export async function registrarMinutos(l: Livro, minutos: number): Promise<Livro["registros"]> {
   const m = Math.round(minutos);
-  if (m <= 0) return;
+  if (m <= 0) return l.registros;
   const dia = hoje();
   const regs = [...(l.registros ?? [])];
   const i = regs.findIndex(r => r.data === dia);
   if (i >= 0) regs[i] = { ...regs[i], minutos: (regs[i].minutos ?? 0) + m };
   else regs.push({ data: dia, paginas: 0, minutos: m });
   await atualizarLivro(l.id, { registros: regs });
+  return regs;
 }

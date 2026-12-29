@@ -47,16 +47,16 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
   }, [livros, ano]);
 
   const heat = useMemo(() => {
-    const por = new Map<string, number>();
-    livros.forEach(l => l.registros?.forEach(r => por.set(r.data, (por.get(r.data) ?? 0) + r.paginas)));
-    const fim = new Date(); const dias: { data: string; n: number }[] = [];
+    const por = new Map<string, number>(), min = new Map<string, number>();
+    livros.forEach(l => l.registros?.forEach(r => { por.set(r.data, (por.get(r.data) ?? 0) + r.paginas); min.set(r.data, (min.get(r.data) ?? 0) + (r.minutos ?? 0)); }));
+    const fim = new Date(); const dias: { data: string; n: number; min: number }[] = [];
     const inicio = new Date(fim); inicio.setDate(inicio.getDate() - 19 * 7 - inicio.getDay()); // 20 semanas, começando no domingo
     for (const dt = new Date(inicio); dt <= fim; dt.setDate(dt.getDate() + 1)) {
       const k = isoLocal(dt);
-      dias.push({ data: k, n: por.get(k) ?? 0 });
+      dias.push({ data: k, n: por.get(k) ?? 0, min: min.get(k) ?? 0 });
     }
     const max = Math.max(1, ...dias.map(x => x.n));
-    return { dias, max, total: [...por.values()].reduce((s, n) => s + n, 0), ativos: [...por.values()].filter(Boolean).length };
+    return { dias, max, total: [...por.values()].reduce((s, n) => s + n, 0), ativos: new Set([...por].filter(([, n]) => n > 0).map(([k]) => k).concat([...min].filter(([, n]) => n > 0).map(([k]) => k))).size };
   }, [livros]);
 
   const metaAno = ano === meta.ano ? meta.meta : null;
@@ -207,7 +207,7 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
       <section className="card" style={{ padding: 28, marginTop: 18 }}>
         <div className="section-head"><h2 className="h2">Calendário de leitura</h2><span className="muted" style={{ fontSize: 13 }}>últimas 20 semanas</span></div>
         <div className="heat" role="img" aria-label={`Leitura registrada em ${heat.ativos} ${heat.ativos === 1 ? "dia" : "dias"}, ${heat.total} páginas no total`}>
-          {heat.dias.map(x => <i key={x.data} data-l={x.n ? Math.min(4, Math.ceil((x.n / heat.max) * 4)) : 0} title={`${x.data.split("-").reverse().join("/")}: ${x.n} ${x.n === 1 ? "pág." : "págs."}`} />)}
+          {heat.dias.map(x => <i key={x.data} data-l={x.n ? Math.min(4, Math.ceil((x.n / heat.max) * 4)) : x.min ? 1 : 0} title={`${x.data.split("-").reverse().join("/")}: ${x.n || !x.min ? `${x.n} ${x.n === 1 ? "pág." : "págs."}` : `${x.min} min`}`} />)}
         </div>
         <p className="muted" style={{ fontSize: 13, margin: "14px 0 0" }}>
           {heat.total ? `${heat.ativos} ${heat.ativos === 1 ? "dia" : "dias"} com leitura registrada · ${heat.total.toLocaleString("pt-BR")} páginas/capítulos.` : "O calendário se preenche conforme você atualiza o progresso dos livros que está lendo."}

@@ -63,7 +63,7 @@ export default function MinhaEstante() {
       onSnapshot(query(collection(db, "estante_frases"), orderBy("criadoEm", "desc")), s => setFrases(s.docs.map(d => ({ id: d.id, ...d.data() } as Frase))), onErr),
       onSnapshot(query(collection(db, "estante_colecoes"), orderBy("nome")), s => setColecoes(s.docs.map(d => ({ id: d.id, ...d.data() } as Colecao))), onErr),
       onSnapshot(collection(db, "estante_clube_extras"), s => setExtrasClube(Object.fromEntries(s.docs.map(d => [d.id, d.data() as Partial<Livro>]))), onErr),
-      onSnapshot(doc(db, "estante_config", "meta"), s => { if (s.exists()) setMeta(s.data() as Meta); }, onErr),
+      onSnapshot(doc(db, "estante_config", "meta"), s => { if (s.exists()) setMeta({ ...(s.data() as Meta), ano: new Date().getFullYear() }); }, onErr), // a meta vale para o ano corrente: na virada do ano ela se renova sozinha
     ];
     return () => unsubs.forEach(u => u());
   }, [conta?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
