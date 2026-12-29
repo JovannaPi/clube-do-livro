@@ -47,12 +47,21 @@ export function Divisor() {
   );
 }
 
-/** Cabeça do gato para o logo: dormindo, ou acordada se você leu hoje. */
-export function GatoCabeca({ tamanho = 40 }: { tamanho?: number }) {
+export type Reacao = "festa" | "chapeu" | "chama" | "triste" | null;
+const DICA: Record<Exclude<Reacao, null>, string> = { festa: "Você terminou um livro hoje!", chapeu: "30 dias seguidos lendo!", chama: "Uma semana ou mais de sequência!", triste: "Sua sequência quebrou. Que tal ler hoje?" };
+
+/** Cabeça do gato para o logo: dormindo, ou acordada se você leu hoje; com uma reação conforme as suas conquistas. */
+export function GatoCabeca({ tamanho = 40, reacao = null }: { tamanho?: number; reacao?: Reacao }) {
   const acordado = useContext(HumorGato) === "alerta";
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="gato-cabeca" src={acordado ? "/gatos/cabeca-acordado.webp" : "/gatos/cabeca-dormindo.webp"} width={tamanho} height={tamanho} alt="" aria-hidden />
+    <span className="gato-cabeca-caixa" title={reacao ? DICA[reacao] : undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="gato-cabeca" src={acordado ? "/gatos/cabeca-acordado.webp" : "/gatos/cabeca-dormindo.webp"} width={tamanho} height={tamanho} alt="" aria-hidden />
+      {reacao === "chapeu" && <svg className="reacao-chapeu" viewBox="0 0 24 24" aria-hidden><path d="M12 1 L19 20 H5Z" fill="#c4476a" /><path d="M8.2 12 L15.8 12 M6.8 16 L17.2 16" stroke="#f9f0e1" strokeWidth="2" /><circle cx="12" cy="2" r="2" fill="#e8c36a" /></svg>}
+      {reacao === "festa" && <span className="reacao-emoji" aria-hidden>🎉</span>}
+      {reacao === "chama" && <span className="reacao-emoji" aria-hidden>🔥</span>}
+      {reacao === "triste" && <span className="reacao-emoji" aria-hidden>💧</span>}
+    </span>
   );
 }
 

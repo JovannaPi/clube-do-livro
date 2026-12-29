@@ -1,5 +1,7 @@
 "use client";
 
+import Conquistas from "./Conquistas";
+import { estadoDoJogo } from "@/lib/jogo";
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { Frase, Livro, Meta } from "@/lib/types";
@@ -46,6 +48,7 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
     };
   }, [livros, ano]);
 
+  const jogo = useMemo(() => estadoDoJogo(livros, frases, meta), [livros, frases, meta]);
   const heat = useMemo(() => {
     const por = new Map<string, number>(), min = new Map<string, number>();
     livros.forEach(l => l.registros?.forEach(r => { por.set(r.data, (por.get(r.data) ?? 0) + r.paginas); min.set(r.data, (min.get(r.data) ?? 0) + (r.minutos ?? 0)); }));
@@ -117,6 +120,8 @@ export default function Estatisticas({ livros, frases = [], meta, onAbrir = () =
           ].map(([n, l]) => <div key={l}><div className="display" style={{ fontSize: 34, lineHeight: 1 }}>{n}</div><div className="muted" style={{ fontSize: 12, fontWeight: 600, marginTop: 8 }}>{l}</div></div>)}
         </section>
       </div>
+
+      <div style={{ marginTop: 18 }}><Conquistas nivel={jogo.nivel} conquistas={jogo.conquistas} /></div>
 
       <section className="card reveal" style={{ "--i": 2, padding: 28, marginTop: 18 } as React.CSSProperties} aria-label="Horas lidas">
         <div className="section-head"><h2 className="h2">Horas lidas</h2><span className="muted" style={{ fontSize: 13 }}>{ano}</span></div>

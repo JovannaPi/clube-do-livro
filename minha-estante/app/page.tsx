@@ -12,6 +12,8 @@ import { ouvirConta, sairDaConta, type Conta } from "@/lib/conta";
 import Login from "@/components/Login";
 import FrasesLaterais from "@/components/FrasesLaterais";
 import { trocarIconeDaAba } from "@/lib/icone";
+import { estadoDoJogo } from "@/lib/jogo";
+import { hoje } from "@/lib/utils";
 import { comExtras, frasesComClube, PREFIXO_CLUBE, semRepetidos } from "@/lib/clubeMapa";
 import ConectarClube from "@/components/ConectarClube";
 import { humorDoGato } from "@/lib/utils";
@@ -26,7 +28,7 @@ import Celebracao from "@/components/Celebracao";
 import ModoLeitura from "@/components/ModoLeitura";
 import { TintaDefs } from "@/components/Carimbo";
 import PWA from "@/components/PWA";
-import { GatoCabeca, HumorGato } from "@/components/Ilustracoes";
+import { GatoCabeca, HumorGato, type Reacao } from "@/components/Ilustracoes";
 
 const TABS = [
   { id: "inicio", label: "Início", icon: Home },
@@ -86,6 +88,25 @@ export default function MinhaEstante() {
   const { unicos: doClube, repetidos } = semRepetidos(clube.livros.map(l => comExtras(l, extrasClube[l.id.slice(PREFIXO_CLUBE.length)])), livros ?? []);
   const lista = livros ? [...livros, ...doClube] : [];
   const leuHoje = humorDoGato(lista) === "alerta";
+  const jogo = useMemo(() => estadoDoJogo(lista, todasFrases, meta), [livros, clube.livros, extrasClube, todasFrases, meta]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reacao: Reacao = lista.some(l => l.status === "lido" && l.dataFim === hoje()) ? "festa"
+    : leuHoje && jogo.seq.atual >= 30 ? "chapeu"
+    : leuHoje && jogo.seq.atual >= 7 ? "chama"
+    : !jogo.seq.atual && jogo.seq.melhor >= 7 ? "triste" : null;
+
+  // avisa quando uma conquista nova é desbloqueada ou o nível sobe (a primeira vez só registra o que já existe)
+  useEffect(() => {
+    if (!conta || livros === null || clube.situacao === "carregando") return;
+    const chave = "estante-jogo";
+    const feitas = jogo.conquistas.filter(c => c.feita).map(c => c.id);
+    let antes: { feitas: string[]; nivel: number } | null = null;
+    try { antes = JSON.parse(localStorage.getItem(chave) || "null"); } catch { /* ignora */ }
+    localStorage.setItem(chave, JSON.stringify({ feitas: Array.from(new Set([...(antes?.feitas ?? []), ...feitas])), nivel: Math.max(antes?.nivel ?? 1, jogo.nivel.nivel) }));
+    if (!antes) return;
+    const nova = jogo.conquistas.find(c => c.feita && !antes!.feitas.includes(c.id));
+    if (nova) setCelebrar(`🏅 Nova conquista: ${nova.nome}!`);
+    else if (jogo.nivel.nivel > antes.nivel) setCelebrar(`⭐ Nível ${jogo.nivel.nivel}: ${jogo.nivel.nome}!`);
+  }, [jogo, conta?.uid, livros === null, clube.situacao]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (conta) trocarIconeDaAba(leuHoje); }, [leuHoje, conta?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
   const aberto = lista.find(l => l.id === abertoId) ?? null;
   const irPara = (t: TabId) => { setTab(t); window.scrollTo({ top: 0 }); };
@@ -107,11 +128,11 @@ export default function MinhaEstante() {
         <div className="container topbar-inner">
           <div className="brand">
             <div className="brand-mark" aria-hidden>
-              <GatoCabeca />
+              <GatoCabeca reacao={reacao} />
             </div>
             <div>
               <div className="brand-name">Minha Estante</div>
-              <div className="brand-sub">{livros ? `${lista.length} ${lista.length === 1 ? "título" : "títulos"} · ${lista.filter(l => l.status === "lido").length} lidos` : "carregando…"}</div>
+              <div className="brand-sub">{livros ? `${lista.length} ${lista.length === 1 ? "título" : "títulos"} · ${lista.filter(l => l.status === "lido").length} lidos · nv ${jogo.nivel.nivel}` : "carregando…"}</div>
             </div>
           </div>
           <nav className="nav" aria-label="Seções">
