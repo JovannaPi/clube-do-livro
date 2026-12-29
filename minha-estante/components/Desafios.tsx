@@ -64,7 +64,7 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Flame size={16} color={seq.atual ? "var(--brass)" : "var(--ink-soft)"} /><span className="eyebrow">Sequência</span></div>
         <div className="n" style={{ marginTop: 12 }}>{seq.atual}<span className="muted" style={{ fontSize: 20 }}> {seq.atual === 1 ? "dia" : "dias"}</span></div>
         <div className="l" style={{ marginTop: 10 }}>
-          {seq.melhor === 0 ? "Atualize o progresso de um livro para começar a contar."
+          {seq.melhor === 0 ? "Atualize o progresso de um livro ou cronometre uma leitura para começar a contar."
             : seq.leuHoje ? `Você já leu hoje. Melhor sequência: ${seq.melhor}.` : seq.atual ? `Leia hoje para manter. Melhor sequência: ${seq.melhor}.` : `Melhor sequência: ${seq.melhor} ${seq.melhor === 1 ? "dia" : "dias"}.`}
         </div>
         <div className="habitos" aria-hidden>

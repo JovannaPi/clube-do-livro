@@ -109,6 +109,11 @@ const aba = (p, n) => p.getByRole('button', { name: n }).first().click().then(()
   ok('Gato do logo com olhos abertos após ler hoje', /acordado/.test(await p2.locator('.brand-mark img').getAttribute('src')));
   ok('Ícone da aba: gato acordado após ler hoje', /icone-acordado/.test(await p2.evaluate(() => decodeURIComponent(document.querySelector('link[rel~="icon"]').getAttribute('href')))));
   await aba(p2, 'Início');
+  // só tempo cronometrado (0 páginas) também conta para a sequência e acorda o gato
+  const seed3 = JSON.parse(JSON.stringify(seedBase)); seed3.estante_livros.l1.registros = [{ data: dias(0), paginas: 0, minutos: 34 }];
+  const p3 = await novo(b, seed3); await aba(p3, 'Início');
+  ok('Dia só com tempo cronometrado conta na sequência', await p3.locator('section.postit', { hasText: 'Sequência' }).getByText(/^1\s*dia$/).isVisible().catch(() => false) || /1\s*dia\b/.test(await p3.locator('section.postit', { hasText: 'Sequência' }).innerText()));
+  ok('Gato acorda com só tempo cronometrado', /acordado/.test(await p3.locator('.brand-mark img').getAttribute('src')));
   ok('Tempo de hoje contabilizado (10 min)', true);
   console.log(f + ' falhas'); await b.close();
 })();
