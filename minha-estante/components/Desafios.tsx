@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Flame, Minus, MoreHorizontal, Plus, Target, BellRing, Timer, X } from "lucide-react";
+import { Flame, Minus, MoreHorizontal, Plus, Target, BellRing, Timer, X, Snowflake } from "lucide-react";
 import type { Livro, Meta } from "@/lib/types";
 import { salvarMeta } from "@/lib/store";
 import { comRecuperacao, concluidosNoMes, isoLocal, livrosParados, mesAtual, minutosDoDia, sequencias } from "@/lib/utils";
@@ -25,7 +25,7 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
   const ultimos = useMemo(() => Array.from({ length: 14 }, (_, k) => {
     const dt = new Date(); dt.setDate(dt.getDate() - (13 - k));
     const iso = isoLocal(dt);
-    return { iso, on: dias.has(iso), rec: rec.recuperados.has(iso), hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
+    return { iso, on: dias.has(iso), rec: rec.recuperados.has(iso), gelo: rec.congelados.has(iso), hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
   }), [dias, rec]);
   const [editando, setEditando] = useState<"mes" | "tempo" | null>(null);
   const alternar = (k: "mes" | "tempo") => setEditando(e => (e === k ? null : k));
@@ -68,6 +68,9 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
           {seq.melhor === 0 ? "Atualize o progresso de um livro ou cronometre uma leitura para começar a contar."
             : seq.leuHoje ? `Você já leu hoje. Melhor sequência: ${seq.melhor}.` : seq.atual ? `Leia hoje para manter. Melhor sequência: ${seq.melhor}.` : `Melhor sequência: ${seq.melhor} ${seq.melhor === 1 ? "dia" : "dias"}.`}
         </div>
+        <div className="folgas" title="A cada 7 dias seguidos lendo você ganha uma folga (guarda até 2). Ela salva a sequência se você perder um dia.">
+          <Snowflake size={14} /> {rec.folgas ? `${rec.folgas} ${rec.folgas === 1 ? "folga guardada" : "folgas guardadas"}` : "Sem folgas"} · próxima em {rec.paraProximaFolga} {rec.paraProximaFolga === 1 ? "dia" : "dias"} de leitura
+        </div>
         {rec.pendente && (
           <div className="recuperar" role="status">
             <strong>Recupere sua sequência de {rec.pendente.anterior} dias!</strong>{" "}
@@ -81,7 +84,7 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
         )}
         <div className="habitos" aria-hidden>
           {ultimos.map(d => (
-            <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} data-rec={d.rec || undefined} />{d.letra}</span>
+            <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} data-rec={d.rec || undefined} data-gelo={d.gelo || undefined} />{d.letra}</span>
           ))}
         </div>
       </section>

@@ -104,6 +104,9 @@ export const META_MIN_PADRAO = 30;
 
 const doIso = (iso: string) => { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d, 12); };
 const diaAnterior = (iso: string) => { const d = doIso(iso); d.setDate(d.getDate() - 1); return isoLocal(d); };
+const proximoDia = (iso: string) => { const d = doIso(iso); d.setDate(d.getDate() + 1); return isoLocal(d); };
+/** Folgas guardadas no máximo. */
+export const MAX_FOLGAS = 2;
 
 /**
  * Recuperar sequência (estilo Duolingo): se você perdeu de 1 a 3 dias seguidos, ler o DOBRO da meta
@@ -123,10 +126,26 @@ export function comRecuperacao(livros: Livro[], metaMin?: number) {
     while (!lidos.has(k) && buraco.length <= MAX_DIAS_RECUPERAR) { buraco.push(k); k = diaAnterior(k); }
     if (buraco.length >= 1 && buraco.length <= MAX_DIAS_RECUPERAR && lidos.has(k)) buraco.forEach(x => recuperados.add(x));
   }
-  const dias = new Set([...lidos, ...recuperados]);
+  const base = new Set([...lidos, ...recuperados]);
+
+  // folga: a cada 7 dias seguidos você ganha uma (guarda até 2); ela cobre sozinha um dia perdido
+  const hojeIso = hoje();
+  const congelados = new Set<string>();
+  let folgas = 0, corrente = 0;
+  if (base.size) {
+    const primeiro = [...base].sort()[0];
+    const fim = base.has(hojeIso) ? hojeIso : diaAnterior(hojeIso);
+    for (let d = primeiro; d <= fim; d = proximoDia(d)) {
+      if (base.has(d)) corrente++;
+      else if (corrente > 0 && folgas > 0) { folgas--; congelados.add(d); corrente++; }
+      else { corrente = 0; continue; }
+      if (corrente % 7 === 0) folgas = Math.min(MAX_FOLGAS, folgas + 1);
+    }
+  }
+  const dias = new Set([...base, ...congelados]);
+  const paraProximaFolga = corrente > 0 ? 7 - (corrente % 7) : 7;
 
   // há uma sequência quebrada que ainda dá para recuperar hoje?
-  const hojeIso = hoje();
   let pendente: { perdidos: number; anterior: number; minutosHoje: number; limite: number } | null = null;
   let ultimo = diaAnterior(hojeIso), vazios = 0;
   while (!dias.has(ultimo) && vazios <= MAX_DIAS_RECUPERAR) { vazios++; ultimo = diaAnterior(ultimo); }
@@ -135,7 +154,7 @@ export function comRecuperacao(livros: Livro[], metaMin?: number) {
     for (let k = ultimo; dias.has(k); k = diaAnterior(k)) anterior++;
     if (anterior >= 2) pendente = { perdidos: vazios, anterior, minutosHoje: mins.get(hojeIso) ?? 0, limite };
   }
-  return { dias, recuperados, limite, pendente };
+  return { dias, recuperados, congelados, folgas, paraProximaFolga, limite, pendente };
 }
 
 /** Sequência atual (conta até ontem se hoje ainda não leu) e a maior de todas. */
