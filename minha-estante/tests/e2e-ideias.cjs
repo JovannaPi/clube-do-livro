@@ -107,6 +107,18 @@ const aba = (p, n) => p.getByRole('button', { name: n }).first().click().then(()
   const seedAno = JSON.parse(JSON.stringify(seedBase)); seedAno.estante_config = { meta: { ano: 2020, meta: 9, metaMensal: 2 } };
   const pa = await novo(b, seedAno); await aba(pa, 'Início');
   ok('Meta de ano antigo vira a do ano corrente', await pa.getByText(new RegExp('Meta de ' + new Date().getFullYear())).first().isVisible());
+  // ── recuperar sequência: perdeu 1 a 3 dias e lê o dobro da meta no dia da volta
+  const comReg = regs => { const sd = JSON.parse(JSON.stringify(seedBase)); sd.estante_livros.l1.registros = regs; sd.estante_config = { meta: { ano, meta: 12, metaMensal: 2, metaMinutos: 30 } }; return sd; };
+  const base = [{ data: dias(5), paginas: 10 }, { data: dias(4), paginas: 10 }];
+  let pr = await novo(b, comReg(base)); await aba(pr, 'Início');
+  ok('Mostra o convite para recuperar (3 dias perdidos, 60 min)', /Recupere sua sequência de 2 dias/.test(await pr.locator('section.postit', { hasText: 'Sequência' }).innerText()) && /60 min/.test(await pr.locator('.recuperar').innerText()));
+  pr = await novo(b, comReg([...base, { data: dias(0), paginas: 0, minutos: 30 }])); await aba(pr, 'Início');
+  ok('Com só 30 min hoje ainda não recupera', await pr.locator('.recuperar:not(.ok)').count() === 1 && /1\s*dia\b/.test(await pr.locator('section.postit', { hasText: 'Sequência' }).innerText()));
+  pr = await novo(b, comReg([...base, { data: dias(0), paginas: 0, minutos: 60 }])); await aba(pr, 'Início');
+  const cartao = await pr.locator('section.postit', { hasText: 'Sequência' }).innerText();
+  ok('Com 60 min a sequência é recuperada (2 + 3 perdidos + hoje = 6)', /Sequência recuperada/.test(cartao) && /6\s*dias/.test(cartao), cartao.replace(/\s+/g, ' ').slice(0, 120));
+  pr = await novo(b, comReg([{ data: dias(6), paginas: 10 }, { data: dias(5), paginas: 10 }])); await aba(pr, 'Início');
+  ok('Com 4 dias perdidos não dá mais para recuperar', await pr.locator('.recuperar').count() === 0);
   // ── gato acorda com leitura hoje
   const seed2 = JSON.parse(JSON.stringify(seedBase)); seed2.estante_livros.l1.registros = [{ data: dias(0), paginas: 10, minutos: 10 }];
   const p2 = await novo(b, seed2);

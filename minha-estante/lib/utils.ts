@@ -97,6 +97,47 @@ export function diasDeLeituraRegistrados(livros: Livro[]): Set<string> {
   return s;
 }
 
+/** Quantos dias seguidos perdidos ainda dá para recuperar. */
+export const MAX_DIAS_RECUPERAR = 3;
+/** Meta de tempo diária usada quando você ainda não definiu uma. */
+export const META_MIN_PADRAO = 30;
+
+const doIso = (iso: string) => { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d, 12); };
+const diaAnterior = (iso: string) => { const d = doIso(iso); d.setDate(d.getDate() - 1); return isoLocal(d); };
+
+/**
+ * Recuperar sequência (estilo Duolingo): se você perdeu de 1 a 3 dias seguidos, ler o DOBRO da meta
+ * de tempo no dia em que voltar (ex.: 60 min em vez de 30) preenche os dias perdidos.
+ * Tudo é calculado do histórico de leitura; nada extra é gravado.
+ */
+export function comRecuperacao(livros: Livro[], metaMin?: number) {
+  const lidos = diasDeLeituraRegistrados(livros);
+  const mins = new Map<string, number>();
+  livros.forEach(l => l.registros?.forEach(r => r.minutos && mins.set(r.data, (mins.get(r.data) ?? 0) + r.minutos)));
+  const limite = 2 * (metaMin || META_MIN_PADRAO);
+  const recuperados = new Set<string>();
+  for (const d of lidos) {
+    if ((mins.get(d) ?? 0) < limite) continue;
+    const buraco: string[] = [];
+    let k = diaAnterior(d);
+    while (!lidos.has(k) && buraco.length <= MAX_DIAS_RECUPERAR) { buraco.push(k); k = diaAnterior(k); }
+    if (buraco.length >= 1 && buraco.length <= MAX_DIAS_RECUPERAR && lidos.has(k)) buraco.forEach(x => recuperados.add(x));
+  }
+  const dias = new Set([...lidos, ...recuperados]);
+
+  // há uma sequência quebrada que ainda dá para recuperar hoje?
+  const hojeIso = hoje();
+  let pendente: { perdidos: number; anterior: number; minutosHoje: number; limite: number } | null = null;
+  let ultimo = diaAnterior(hojeIso), vazios = 0;
+  while (!dias.has(ultimo) && vazios <= MAX_DIAS_RECUPERAR) { vazios++; ultimo = diaAnterior(ultimo); }
+  if (vazios >= 1 && vazios <= MAX_DIAS_RECUPERAR && dias.has(ultimo)) {
+    let anterior = 0;
+    for (let k = ultimo; dias.has(k); k = diaAnterior(k)) anterior++;
+    if (anterior >= 2) pendente = { perdidos: vazios, anterior, minutosHoje: mins.get(hojeIso) ?? 0, limite };
+  }
+  return { dias, recuperados, limite, pendente };
+}
+
 /** Sequência atual (conta até ontem se hoje ainda não leu) e a maior de todas. */
 export function sequencias(dias: Set<string>): { atual: number; melhor: number; leuHoje: boolean } {
   const leuHoje = dias.has(hoje());

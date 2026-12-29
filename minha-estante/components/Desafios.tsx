@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Flame, Minus, MoreHorizontal, Plus, Target, BellRing, Timer, X } from "lucide-react";
 import type { Livro, Meta } from "@/lib/types";
 import { salvarMeta } from "@/lib/store";
-import { concluidosNoMes, diasDeLeituraRegistrados, isoLocal, livrosParados, mesAtual, minutosDoDia, sequencias } from "@/lib/utils";
+import { comRecuperacao, concluidosNoMes, isoLocal, livrosParados, mesAtual, minutosDoDia, sequencias } from "@/lib/utils";
 
 const CHAVE = "estante-lembretes";
 type Dispensados = Record<string, string>; // id do livro → data (AAAA-MM-DD) até quando fica oculto
@@ -18,14 +18,15 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
   const feitos = concluidosNoMes(livros, mesAtual());
   const alvo = meta.metaMensal;
   const pct = alvo ? Math.min(100, Math.round((feitos / alvo) * 100)) : 0;
-  const seq = useMemo(() => sequencias(diasDeLeituraRegistrados(livros)), [livros]);
+  const rec = useMemo(() => comRecuperacao(livros, meta.metaMinutos), [livros, meta.metaMinutos]);
+  const seq = useMemo(() => sequencias(rec.dias), [rec]);
   const ajustar = (n: number) => salvarMeta({ ...meta, metaMensal: Math.max(1, (alvo ?? 0) + n) });
-  const dias = useMemo(() => new Set(diasDeLeituraRegistrados(livros)), [livros]);
+  const dias = rec.dias;
   const ultimos = useMemo(() => Array.from({ length: 14 }, (_, k) => {
     const dt = new Date(); dt.setDate(dt.getDate() - (13 - k));
     const iso = isoLocal(dt);
-    return { iso, on: dias.has(iso), hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
-  }), [dias]);
+    return { iso, on: dias.has(iso), rec: rec.recuperados.has(iso), hoje: k === 13, letra: "DSTQQSS"[dt.getDay()] };
+  }), [dias, rec]);
   const [editando, setEditando] = useState<"mes" | "tempo" | null>(null);
   const alternar = (k: "mes" | "tempo") => setEditando(e => (e === k ? null : k));
   const metaMin = meta.metaMinutos;
@@ -67,9 +68,20 @@ export function Desafios({ livros, meta }: { livros: Livro[]; meta: Meta }) {
           {seq.melhor === 0 ? "Atualize o progresso de um livro ou cronometre uma leitura para começar a contar."
             : seq.leuHoje ? `Você já leu hoje. Melhor sequência: ${seq.melhor}.` : seq.atual ? `Leia hoje para manter. Melhor sequência: ${seq.melhor}.` : `Melhor sequência: ${seq.melhor} ${seq.melhor === 1 ? "dia" : "dias"}.`}
         </div>
+        {rec.pendente && (
+          <div className="recuperar" role="status">
+            <strong>Recupere sua sequência de {rec.pendente.anterior} dias!</strong>{" "}
+            Você ficou {rec.pendente.perdidos} {rec.pendente.perdidos === 1 ? "dia" : "dias"} sem ler. Leia <strong>{rec.limite} min</strong> hoje (o dobro da meta) pelo cronômetro e os dias perdidos voltam.
+            <div className="progress-line" style={{ margin: "8px 0 4px" }}><i style={{ width: `${Math.min(100, Math.round((rec.pendente.minutosHoje / rec.limite) * 100))}%` }} /></div>
+            <span className="muted" style={{ fontSize: 12 }}>{rec.pendente.minutosHoje}/{rec.limite} min hoje</span>
+          </div>
+        )}
+        {!rec.pendente && [0, 1, 2, 3].some(n => { const d = new Date(); d.setDate(d.getDate() - n); return rec.recuperados.has(isoLocal(d)); }) && (
+          <div className="recuperar ok" role="status">Sequência recuperada! 🔥</div>
+        )}
         <div className="habitos" aria-hidden>
           {ultimos.map(d => (
-            <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} />{d.letra}</span>
+            <span key={d.iso} className="habito" data-hoje={d.hoje}><i data-on={d.on} data-rec={d.rec || undefined} />{d.letra}</span>
           ))}
         </div>
       </section>
@@ -104,7 +116,7 @@ export function Lembretes({ livros, meta, onAbrir }: { livros: Livro[]; meta: Me
   useEffect(() => setDispensados(lerDispensados()), []);
 
   const hojeIso = isoLocal();
-  const seq = useMemo(() => sequencias(diasDeLeituraRegistrados(livros)), [livros]);
+  const seq = useMemo(() => sequencias(comRecuperacao(livros, meta.metaMinutos).dias), [livros, meta.metaMinutos]);
   const parados = useMemo(() => livrosParados(livros).filter(p => (dispensados[p.livro.id] ?? "") <= hojeIso), [livros, dispensados, hojeIso]);
 
   const itens: { chave: string; texto: React.ReactNode; acao?: () => void; rotulo?: string; dispensar?: () => void }[] = [];
