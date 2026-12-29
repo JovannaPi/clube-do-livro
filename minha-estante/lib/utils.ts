@@ -93,7 +93,7 @@ export const ultimaLeitura = (l: Livro) => (l.registros ?? []).reduce((m, r) => 
 /** Dias (AAAA-MM-DD) com alguma leitura registrada, em qualquer livro. */
 export function diasDeLeituraRegistrados(livros: Livro[]): Set<string> {
   const s = new Set<string>();
-  livros.forEach(l => l.registros?.forEach(r => r.paginas > 0 && s.add(r.data)));
+  livros.forEach(l => l.registros?.forEach(r => (r.paginas > 0 || (r.minutos ?? 0) > 0) && s.add(r.data)));
   return s;
 }
 
